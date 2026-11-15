@@ -1,0 +1,38 @@
+{
+  "name": "tokencrunch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TokenCrunch — um puzzle em que você é o tokenizador BPE de um modelo de linguagem.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "corpus": "tsx scripts/fetch-corpus.ts",
+    "train-vocab": "tsx --conditions=react-server scripts/train-vocab.ts",
+    "tune": "tsx --conditions=react-server scripts/tune-levels.ts"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "next-intl": "4.15.1",
+    "pixi.js": "8.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.0"
+  },
+  "license": "CC-BY-NC-SA-4.0",
+  "author": "Rodrigo Assirati Dias"
+}

@@ -1,0 +1,23 @@
+# dependências
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# ambiente
+.env*.local
+.env
+
+# Vercel
+.vercel
+
+# corpus baixado para treinar o vocabulário do boss (regenerável com `npm run corpus`)
+/scripts/corpus/*.txt
+
+# sistema
+.DS_Store
+Thumbs.db
+npm-debug.log*

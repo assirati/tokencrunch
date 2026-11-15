@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "title": "TokenCrunch",
+    "description": "Um puzzle em que você é o tokenizador de um modelo de linguagem: funda pares de letras para o texto caber na janela de contexto."
+  },
+  "common": {
+    "back": "Voltar",
+    "map": "Mapa",
+    "play": "Jogar",
+    "continue": "Continuar",
+    "skip": "Pular",
+    "close": "Fechar",
+    "level": "Fase {n}",
+    "act": "Ato {n}",
+    "cancel": "Cancelar",
+    "help": "Como jogar"
+  },
+  "settings": {
+    "sound": "Som",
+    "motion": "Animações",
+    "on": "ligado",
+    "off": "desligado",
+    "full": "completas",
+    "reduced": "reduzidas"
+  },
+  "home": {
+    "tagline": "Você é o tokenizador. Funda pares, encolha o texto, faça caber na janela.",
+    "play": "Jogar",
+    "continue": "Continuar · Fase {n}",
+    "map": "Mapa de fases",
+    "classroom": "Quer usar em sala de aula?",
+    "footer": "Jogo educativo aberto · sem cadastro · o progresso fica neste navegador",
+    "restart": "Recomeçar do zero"
+  },
+  "map": {
+    "title": "Mapa de fases",
+    "acts": {
+      "1": "O algoritmo",
+      "2": "Trava-línguas",
+      "3": "A era dos LLMs"
+    },
+    "locked": "Bloqueada",
+    "lockedHint": "Conclua a fase anterior",
+    "best": "recordes",
+    "archive": "Arquivo",
+    "archiveEmpty": "Os cards aparecem aqui depois que você os vê.",
+    "complete": "Você concluiu as 10 fases. Tente 3 estrelas em todas — ou bater seus recordes em outros textos."
+  },
+  "levels": {
+    "1": "Funda pares de letras até o texto caber na janela.",
+    "2": "Repare nas terminações que se repetem.",
+    "3": "NOVO: GRAMPOS. Fusões não cruzam palavras.",
+    "4": "A contagem sumiu. Confie no brilho.",
+    "5": "NOVO: MAIÚSCULAS CONTAM.",
+    "6": "Poucos slots. Escolha bem.",
+    "7": "TEXTO EM INGLÊS.",
+    "8": "NOVO: BYTES. Acentos ocupam dois blocos.",
+    "9": "NOVO: CORPUS. Vários textos, um vocabulário.",
+    "10": "VOCABULÁRIO PORTUGUÊS CONGELADO. Texto em inglês."
+  },
+  "intro": {
+    "start": "Começar",
+    "loading": "CARREGANDO PROMPT…",
+    "controlsMouse": "Passe o mouse entre dois blocos para acender a Lente · clique para fundir",
+    "controlsTouch": "Toque entre dois blocos para acender a Lente · toque de novo para fundir",
+    "controlsKeys": "Teclado: setas movem a Lente · Enter funde · H pede ajuda",
+    "locked": "Esta fase ainda está bloqueada.",
+    "error": "Não foi possível carregar a fase.",
+    "missionTitle": "MISSÃO",
+    "mission": "Um modelo de linguagem só consegue ler um número limitado de pedaços de texto: a janela de contexto. Seu trabalho é juntar pares repetidos até o texto caber."
+  },
+  "hud": {
+    "tokens": "TOKENS",
+    "window": "JANELA",
+    "cost": "CUSTO DE GPU",
+    "vocab": "VOCABULÁRIO",
+    "slots": "{used}/{total} SLOTS",
+    "send": "Enviar ao modelo",
+    "restart": "Recomeçar",
+    "pulse": "Pulso Térmico",
+    "board": "Tabuleiro: {n} tokens, janela de {w}. Use as setas para escolher um par e Enter para fundir.",
+    "limit": "LIMITE",
+    "truncated": "TRUNCADO ▼",
+    "tube": "VOCABULÁRIO",
+    "tubeFrozen": "PT ×{n}",
+    "crunch": "CRUNCH"
+  },
+  "term": {
+    "ready": "PRONTO · ESCOLHA UM PAR",
+    "tutorial": "SIGA A SETA DOURADA",
+    "pair": "PAR [{a}] + [{b}] · ×{n}",
+    "pairNone": "PAR [{a}] + [{b}] · SEM OCORRÊNCIAS",
+    "pairLocked": "PAR TRAVADO · FRONTEIRA DE PALAVRA",
+    "merged": "FUSÃO #{id} [{token}] · ×{n}",
+    "weak": "FUSÃO FRACA · ×{n}",
+    "overflow": "JANELA EXCEDIDA +{n}",
+    "fits": "CABE NA JANELA · PODE ENVIAR",
+    "noSlots": "VOCABULÁRIO CHEIO",
+    "pulseReady": "PULSO TÉRMICO DISPONÍVEL",
+    "pulse": "PULSO TÉRMICO · AZUL FRIO, VERMELHO QUENTE",
+    "sending": "ENVIANDO AO MODELO…",
+    "offline": "SEM CONEXÃO · TENTANDO DE NOVO ({n})",
+    "rejected": "RESULTADO REJEITADO PELO SERVIDOR",
+    "frozen": "VOCABULÁRIO PT CONGELADO · {n} REGRAS",
+    "followGuide": "SIGA A SETA DOURADA"
+  },
+  "results": {
+    "fit": "CABE",
+    "fitMiss": "NÃO COUBE",
+    "compact": "COMPACTO",
+    "proof": "PROMPT SURPRESA",
+    "perfect": "PERFEITO",
+    "tokens": "{n} tokens · janela {w} · melhor conhecido {b}",
+    "time": "TEMPO",
+    "record": "RECORDE NESTE TEXTO",
+    "newRecord": "NOVO RECORDE",
+    "noRecord": "sem recorde ainda",
+    "proofTitle": "PROMPT SURPRESA",
+    "proofIntro": "Um prompt novo chegou. Seu vocabulário entra em ação:",
+    "proofResult": "{p} tokens · referência {ref}",
+    "proofSkip": "Toque para pular",
+    "strawberryQ": "> quantas letras r existem em \"strawberry\"?",
+    "strawberryA": "MODELO: {n}",
+    "strawberrySees": "O modelo recebe: {ids}",
+    "strawberryOpen": "Toque nos tokens para abrir",
+    "strawberryWrong": "Errou: são {n}. As letras estavam dentro dos tokens.",
+    "strawberryRight": "Acertou: as letras r estavam em tokens separados.",
+    "compareTitle": "A MESMA IDEIA, O MESMO VOCABULÁRIO",
+    "comparePt": "português",
+    "compareEn": "inglês",
+    "next": "Próxima fase",
+    "card": "Continuar",
+    "retry": "Tentar de novo",
+    "other": "Outro texto",
+    "map": "Mapa",
+    "finish": "Concluir",
+    "failHint": "O texto não coube na janela. Na próxima tentativa o Pulso Térmico já vem liberado.",
+    "level": "FASE {n}",
+    "statTokens": "tokens",
+    "statWindow": "janela",
+    "statBest": "melhor conhecido"
+  },
+  "cards": {
+    "kicker": "ARQUIVO",
+    "token": {
+      "title": "Token",
+      "body": "O que você acabou de criar se chama token: um pedaço de texto que o modelo trata como uma unidade. {example} Um modelo de linguagem não lê letras nem palavras — ele lê tokens. Antes de qualquer resposta, o texto passa por um tokenizador, que faz o que você fez: junta pedaços que aparecem muito. Cada token ocupa um lugar na janela de contexto, a quantidade de texto que o modelo consegue considerar de uma vez. Menos tokens, mais texto cabe."
+    },
+    "gage": {
+      "title": "1994: um algoritmo de compressão",
+      "body": "O método que você está usando se chama BPE (Byte Pair Encoding). Philip Gage o publicou em 1994 numa revista de programação, como um jeito de compactar arquivos: achar o par de bytes mais frequente, trocá-lo por um símbolo novo e repetir. Não tinha nada a ver com inteligência artificial. Duas décadas depois, pesquisadores perceberam que a mesma ideia quebra palavras em pedaços úteis. {example} Fusões assim aparecem porque as terminações se repetem: o algoritmo encontra regularidades da língua sem saber gramática."
+    },
+    "pretok": {
+      "title": "Grampos: a pré-tokenização",
+      "body": "Na fase anterior, algumas fusões engoliam o espaço e grudavam o fim de uma palavra no começo da seguinte. Tokenizadores reais evitam isso com uma etapa anterior, a pré-tokenização: uma regra (uma expressão regular) corta o texto em palavras, números e pontuação, e as fusões só acontecem dentro de cada pedaço. O espaço fica preso ao começo da palavra seguinte — por isso aparecem tokens como [▁gato], e nunca [gato▁]. O GPT-2 já usava uma regra assim em 2019."
+    },
+    "sennrich": {
+      "title": "Palavras raras e maiúsculas",
+      "body": "Em 2016, Rico Sennrich, Barry Haddow e Alexandra Birch usaram o BPE em tradução automática. O problema era que nenhum vocabulário tem todas as palavras: nomes próprios, palavras novas e palavras raras ficavam de fora. Com BPE, uma palavra desconhecida é montada com pedaços conhecidos, e nada fica de fora. Nesta fase apareceu outro detalhe: a mesma palavra com e sem maiúscula virou dois tokens diferentes. Para o tokenizador, maiúscula é outra letra; quem aprende que as duas formas têm a ver é o modelo, a partir de exemplos."
+    },
+    "cost": {
+      "title": "Cada token custa",
+      "body": "Todo token passa pelo modelo inteiro. Mais tokens significam mais contas na GPU, mais tempo e mais energia — e é por token que os serviços de IA cobram. A parte do modelo que relaciona cada token com os anteriores (a atenção) tem um trabalho que cresce mais rápido que o número de tokens. E a janela de contexto tem limite: o que passa dela é cortado, e o modelo não vê. Um bom vocabulário deixa os textos curtos, inclusive os que ele nunca viu, como o Prompt surpresa."
+    },
+    "strawberry": {
+      "title": "O caso strawberry",
+      "body": "Em 2024, muita gente pediu a modelos de linguagem para contar quantas letras r existem em \"strawberry\", e vários responderam 2. O motivo é o que você viu: o modelo não recebe letras, recebe números. Se a palavra chega em dois ou três tokens, contar as letras de dentro exige que ele tenha aprendido a soletrar cada token, e isso não vem de graça. Os modelos atuais costumam acertar, porque aprenderam a soletrar ou escrevem a palavra letra por letra antes de contar. Teste com palavras longas e raras em português e veja se o erro volta."
+    },
+    "gpt2": {
+      "title": "Bytes e o GPT-2",
+      "body": "Em 2019, o GPT-2 passou a aplicar o BPE sobre bytes: o vocabulário começa com os 256 valores possíveis de um byte, então qualquer texto — em qualquer língua, com emoji — pode ser representado, e nada é desconhecido. O custo é que letras fora do inglês básico ocupam mais de um byte: ç, ã e é ocupam dois. {example} O vocabulário do GPT-2 tem 50.257 tokens e marca o espaço com Ġ (aqui usamos ▁). Cada ID aponta para uma linha de uma tabela de vetores, os embeddings, que é o que a rede neural de fato processa."
+    },
+    "frozen": {
+      "title": "Treinar uma vez",
+      "body": "Nesta fase você treinou um vocabulário em alguns textos e ele foi testado num outro, que você nunca tinha visto — e ajudou pouco. Tokenizadores reais são treinados uma única vez, em quantidades enormes de livros, sites e código, e depois ficam congelados: o modelo inteiro aprende a partir daqueles tokens, e trocá-los significaria treinar tudo de novo. Por isso o vocabulário precisa servir para textos que ainda não existem. Com um corpus pequeno, como o seu, ele fica preso aos textos de treino."
+    },
+    "bias": {
+      "title": "Quem paga mais tokens",
+      "body": "No boss, um vocabulário treinado em português tentou ler inglês e fragmentou tudo: a mesma ideia custou {en} tokens em inglês e {pt} em português. No mundo real acontece o contrário. A maioria dos tokenizadores é treinada com muito mais texto em inglês, então o inglês sai barato e as outras línguas se quebram em mais pedaços. Em 2023, Aleksandar Petrov e colegas mediram isso: a mesma frase traduzida pode custar até 15 vezes mais tokens em algumas línguas. Mais tokens significa pagar mais, esperar mais e caber menos na janela. Na vida real, o estrangeiro é quem fala português."
+    },
+    "example": "Você criou o token [{token}].",
+    "exampleBytes": "Sua fusão [{token}] juntou bytes."
+  },
+  "classroom": {
+    "title": "TokenCrunch em sala de aula",
+    "lead": "Um jogo de 20 a 25 minutos em que os alunos executam, com as próprias mãos, o algoritmo que os modelos de linguagem usam para transformar texto em números. Funciona no celular ou no computador, sem cadastro.",
+    "objectivesTitle": "O que os alunos aprendem jogando",
+    "objectives": [
+      "Modelos de linguagem não leem letras nem palavras: leem tokens, convertidos em números (IDs).",
+      "O BPE constrói o vocabulário juntando, repetidamente, o par de símbolos mais frequente.",
+      "A janela de contexto tem limite e cada token tem custo computacional.",
+      "Um tokenizador é treinado uma vez e depois congelado; o vocabulário precisa servir para textos novos.",
+      "Por que modelos já erraram ao contar letras (\"strawberry\").",
+      "A tokenização é desigual entre línguas: no mundo real, o português costuma custar mais tokens que o inglês."
+    ],
+    "howTitle": "Como aplicar",
+    "how": [
+      "Duração: 20 a 25 minutos para as 10 fases (os cards entre as fases podem ser pulados e relidos depois no mapa).",
+      "Celular ou computador com navegador atualizado. Não há cadastro: o progresso fica salvo no navegador do aluno.",
+      "Sugestão: deixe a turma jogar o Ato I sem explicação nenhuma e só depois conversem sobre o que é um token.",
+      "Cada texto sorteado tem um título único. Alunos que pegaram o mesmo título podem comparar os tempos.",
+      "O jogo funciona com teclado (setas e Enter) e com leitor de tela."
+    ],
+    "mapTitle": "Conceito por fase",
+    "map": [
+      "Fase 1 — token e janela de contexto",
+      "Fase 2 — BPE como compressão (Gage, 1994); sufixos que generalizam",
+      "Fase 3 — pré-tokenização (fronteiras de palavra)",
+      "Fase 4 — frequência de pares sem contagem explícita",
+      "Fase 5 — palavras raras (Sennrich et al., 2016); maiúsculas",
+      "Fase 6 — custo computacional e vocabulário limitado",
+      "Fase 7 — cegueira de caracteres (\"strawberry\")",
+      "Fase 8 — BPE em bytes (GPT-2, 2019); IDs e embeddings",
+      "Fase 9 — treino em corpus e generalização",
+      "Fase 10 — vocabulário congelado e viés linguístico (Petrov et al., 2023)"
+    ],
+    "questionsTitle": "Perguntas para discussão",
+    "acts": [
+      {
+        "title": "Depois do Ato I",
+        "questions": [
+          "Por que o jogo deixa você fundir só pares, e não palavras inteiras de uma vez?",
+          "Que fusões apareceram nos textos de vocês? Elas lembram partes de palavras que vocês conhecem (radicais, terminações)?",
+          "O que mudou quando os grampos apareceram na fase 3?"
+        ]
+      },
+      {
+        "title": "Depois do Ato II",
+        "questions": [
+          "Por que \"Papa\" e \"papa\" viraram tokens diferentes? Isso é um problema para o modelo?",
+          "Se cada token custa dinheiro e energia, quem ganha com um vocabulário que deixa os textos curtos?",
+          "Por que um modelo que só vê IDs teria dificuldade para contar letras?"
+        ]
+      },
+      {
+        "title": "Depois do Ato III",
+        "questions": [
+          "Por que o vocabulário treinado em poucos textos ajudou pouco no Prompt surpresa?",
+          "No boss, o inglês ficou caro. No mundo real, qual língua fica cara? Quem é prejudicado por isso?",
+          "Como vocês desenhariam um tokenizador mais justo entre as línguas?"
+        ]
+      }
+    ],
+    "unpluggedTitle": "Se você já usa o CS Unplugged",
+    "unplugged": "A atividade de compressão de texto do CS Unplugged troca trechos repetidos por referências a ocorrências anteriores. O BPE parte da mesma intuição — repetição é informação que pode ser economizada — mas guarda o resultado num vocabulário: cada par fundido vira uma entrada nova, que serve para qualquer texto futuro. É essa diferença que transforma um algoritmo de compressão num tokenizador.",
+    "curriculumTitle": "Alinhamento curricular",
+    "international": "Referências internacionais",
+    "internationalItems": [
+      "UNESCO — AI Competency Framework for Students (2024): dimensões \"Técnicas e aplicações de IA\" e \"Ética da IA\", no nível \"Compreender\".",
+      "AILit — framework de letramento em IA da Comissão Europeia e da OCDE para o ensino fundamental e médio: entender como os sistemas de IA funcionam e avaliar seus limites."
+    ],
+    "local": "Brasil",
+    "localItems": [
+      "BNCC — Normas sobre Computação na Educação Básica, Complemento à BNCC (Resolução CNE/CEB nº 1/2022).",
+      "Eixo Pensamento Computacional: abstração, decomposição e algoritmos (o BPE como algoritmo guloso).",
+      "Eixo Mundo Digital: codificação e representação da informação (caracteres, bytes, IDs).",
+      "Eixo Cultura Digital: impactos sociais da tecnologia (custo, acesso e desigualdade entre línguas)."
+    ],
+    "sourcesTitle": "Textos usados no jogo",
+    "sources": "Trava-línguas do folclore brasileiro (tradição oral), trechos em domínio público de Gonçalves Dias, Casimiro de Abreu, José de Alencar, Machado de Assis, Fernando Pessoa e Luís de Camões, e textos originais do TokenCrunch. O vocabulário congelado do boss foi treinado em cinco livros de Machado de Assis (Project Gutenberg, domínio público), na ortografia da época.",
+    "play": "Abrir o jogo",
+    "citeTitle": "Como citar",
+    "citeAbnt": "ABNT: {author}. TokenCrunch: um jogo sobre tokenização em modelos de linguagem. {year}. Disponível em: {url}. Acesso em: [data].",
+    "citeApa": "APA: {author} ({year}). TokenCrunch: um jogo sobre tokenização em modelos de linguagem [Jogo educativo]. {url}"
+  },
+  "restart": {
+    "title": "Recomeçar do zero?",
+    "body": "Isso apaga suas estrelas, seus recordes e os cards vistos neste navegador. O progresso não fica guardado em nenhum servidor, então não dá para desfazer.",
+    "confirm": "Apagar e recomeçar"
+  },
+  "credits": {
+    "createdBy": "Criado por <link>{name}</link>",
+    "about": "Sobre o projeto",
+    "license": "Licença {license}",
+    "privacy": "Não coletamos dados pessoais: o progresso fica só no seu navegador.",
+    "ai": "Desenvolvido com apoio de IA generativa."
+  },
+  "tour": {
+    "next": "Próximo",
+    "done": "Entendi",
+    "skip": "Pular tour",
+    "inGame": "No jogo",
+    "inLife": "Na vida real",
+    "board": {
+      "title": "Tokens",
+      "game": "Este é o prompt, quebrado em letras. Cada bloco é um token.",
+      "real": "Modelos de linguagem não leem letras nem palavras: leem tokens."
+    },
+    "term": {
+      "title": "Mensagens",
+      "game": "Aqui o sistema mostra o par sob a Lente e quantas vezes ele aparece no texto."
+    },
+    "guide": {
+      "title": "Sua vez",
+      "gameMouse": "Clique no par indicado pela seta dourada.",
+      "gameTouch": "Toque no par indicado pela seta dourada e toque de novo para fundir.",
+      "real": "Juntar o par mais repetido é exatamente o que um tokenizador faz."
+    },
+    "window": {
+      "title": "Janela de contexto",
+      "game": "Só o que fica acima da linha laser cabe na janela; o resto é truncado.",
+      "real": "É o limite de tokens que o modelo consegue considerar de uma vez. O que passa dele é cortado, e o modelo não vê."
+    },
+    "cost": {
+      "title": "Tokens e custo de GPU",
+      "game": "A barra mostra quantos tokens ainda existem; a marca branca é o limite da janela.",
+      "real": "Cada token passa pela rede neural inteira: mais tokens significam mais tempo, mais energia e mais dinheiro. Serviços de IA cobram por token."
+    },
+    "slots": {
+      "title": "Slots de vocabulário",
+      "game": "Cada fusão vira uma entrada nova do vocabulário e gasta um slot. Nesta fase você tem {n}.",
+      "real": "É o tamanho do vocabulário do tokenizador. O do GPT-2 tem 50.257 tokens: vocabulários maiores encurtam os textos, mas deixam o modelo maior."
+    },
+    "pulse": {
+      "title": "Pulso Térmico",
+      "game": "Travou? Por 3 segundos ele pinta os pares mais repetidos: azul é raro, vermelho é comum."
+    },
+    "saved": "Você economizou {n} tokens."
+  },
+  "about": {
+    "title": "Sobre o TokenCrunch",
+    "whyTitle": "Por que fiz este jogo",
+    "why": [
+      "Meus alunos usam assistentes de IA todos os dias, mas quase sempre como uma caixa-preta: a pergunta entra, a resposta sai, e o que acontece no meio parece mágica. Eu queria que eles olhassem para dentro, começando pelo primeiro passo de tudo: como um texto vira números.",
+      "A tokenização parece um detalhe técnico, mas explica coisas que os alunos já perceberam sem saber o porquê: por que um modelo erra ao contar letras, por que uma conversa tem limite de tamanho, por que usar IA custa dinheiro e energia, e por que algumas línguas saem mais caras que outras.",
+      "Preferi um jogo a uma aula porque o algoritmo é simples o bastante para ser executado com as próprias mãos. Quem joga o TokenCrunch não ouve falar de BPE: faz BPE, fusão por fusão, e só depois descobre o nome do que fez.",
+      "O jogo é aberto e gratuito para que outros professores possam usá-lo, adaptá-lo e melhorá-lo, na mesma tradição de atividades como as do CS Unplugged."
+    ],
+    "howTitle": "Como foi feito",
+    "how": [
+      "O jogo usa Next.js, Pixi.js e next-intl. O algoritmo de tokenização (BPE) roda igual no navegador e no servidor, que confere cada jogada.",
+      "Desenvolvido com apoio de IA generativa (Claude, da Anthropic): o código e os rascunhos dos textos foram produzidos em conversa com um assistente de IA e revisados por mim. Num jogo sobre como a IA funciona, achei importante deixar isso claro."
+    ],
+    "refsTitle": "Referências",
+    "refs": [
+      "GAGE, Philip. A new algorithm for data compression. The C Users Journal, fev. 1994.",
+      "SENNRICH, Rico; HADDOW, Barry; BIRCH, Alexandra. Neural machine translation of rare words with subword units. In: ACL, 2016.",
+      "RADFORD, Alec et al. Language models are unsupervised multitask learners. OpenAI, 2019.",
+      "PETROV, Aleksandar et al. Language model tokenizers introduce unfairness between languages. In: NeurIPS, 2023.",
+      "UNESCO. AI competency framework for students. Paris: UNESCO, 2024.",
+      "BELL, Tim; WITTEN, Ian H.; FELLOWS, Mike. Computer Science Unplugged. csunplugged.org."
+    ],
+    "textsTitle": "Textos e dados",
+    "fontsTitle": "Tipografia",
+    "fonts": "JetBrains Mono e Exo 2, ambas sob a SIL Open Font License.",
+    "privacyTitle": "Privacidade",
+    "privacy": "O jogo não pede cadastro, não usa cookies de rastreamento e não coleta dados pessoais. O progresso fica guardado só no seu navegador; o servidor apenas confere as jogadas e devolve o progresso assinado.",
+    "licenseTitle": "Licença",
+    "license": "O TokenCrunch é distribuído sob a licença {license}: você pode copiar, adaptar e compartilhar para fins não comerciais, desde que dê crédito e use a mesma licença. Os textos em domínio público continuam em domínio público, e as bibliotecas e fontes usadas mantêm as próprias licenças.",
+    "creditsTitle": "Créditos"
+  }
+}

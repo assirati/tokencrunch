@@ -33,13 +33,21 @@ export function baseId(symbol: string, byteLevel: boolean): number {
 }
 
 export interface TokenDisplay {
-  /** Texto exibido na cápsula. Bytes soltos aparecem em hexadecimal (ex.: `C3`). */
+  /** Texto exibido na cápsula. */
   text: string;
-  /** O token contém bytes que, sozinhos, não formam um caractere. */
+  /** O token contém bytes que, sozinhos, não formam um caractere (pedaço de letra). */
   rawBytes: boolean;
 }
 
-/** Texto legível de um token. Bytes que não completam um caractere UTF-8 viram hexadecimal. */
+/** Bloco de "abertura": o 1º byte de uma letra especial (o mesmo para ã, ç, é, õ…). */
+export const LEAD_MARK = '◌';
+
+/**
+ * Texto legível de um token, sem hexadecimal:
+ * - o 1º byte de uma letra acentuada aparece como `◌` ("vem uma letra especial");
+ * - o 2º byte sozinho aparece como a letra que ele completa (ã, ç, é…), marcado como pedaço.
+ * Supõe o 1º byte C3 (letras À–ÿ), que cobre todo o português; o teste de conteúdo garante isso.
+ */
 export function displayToken(token: Token, byteLevel: boolean): TokenDisplay {
   if (!byteLevel) return { text: token, rawBytes: false };
   const bytes = [...token].map(symbolToByte);
@@ -57,7 +65,7 @@ export function displayToken(token: Token, byteLevel: boolean): TokenDisplay {
       text += ch === ' ' ? SPACE : ch;
       i += len;
     } else {
-      text += b.toString(16).toUpperCase().padStart(2, '0');
+      text += b >= 0xc0 ? LEAD_MARK : String.fromCharCode(0xc0 + (b - 0x80));
       rawBytes = true;
       i += 1;
     }

@@ -41,11 +41,18 @@ describe('pré-tokenização', () => {
     ]);
   });
 
-  it('byte-level: ç vira dois bytes (C3 A7)', () => {
+  it('byte-level: ç vira dois blocos, a abertura ◌ e a letra; juntos formam ç', () => {
     const [chunk] = pretokenize('ç', { locks: false, byteLevel: true });
     expect(chunk).toHaveLength(2);
-    expect(displayToken(chunk[0], true)).toEqual({ text: 'C3', rawBytes: true });
+    expect(displayToken(chunk[0], true)).toEqual({ text: '◌', rawBytes: true });
+    expect(displayToken(chunk[1], true)).toEqual({ text: 'ç', rawBytes: true });
     expect(displayToken(chunk[0] + chunk[1], true)).toEqual({ text: 'ç', rawBytes: false });
+  });
+
+  it('byte-level: a abertura é a mesma para ã, é e õ', () => {
+    const first = ['ã', 'é', 'õ'].map((ch) => pretokenize(ch, { locks: false, byteLevel: true })[0][0]);
+    expect(new Set(first).size).toBe(1);
+    expect(displayToken(pretokenize('ã', { locks: false, byteLevel: true })[0][1], true).text).toBe('ã');
   });
 
   it('normaliza acentos decompostos (NFD) antes de contar bytes', () => {

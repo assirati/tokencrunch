@@ -71,7 +71,7 @@ function ensureFont(family: string) {
   let chars = '';
   for (let c = 0x20; c < 0x7f; c++) chars += String.fromCharCode(c);
   for (let c = 0xa0; c <= 0xff; c++) chars += String.fromCharCode(c);
-  chars += '▁×·▼▲→←…—–“”‘’';
+  chars += '▁◌×·▼▲→←…“”‘’';
   BitmapFont.install({
     name: FONT_NAME,
     style: { fontFamily: family, fontSize: 48, fill: 0xffffff },
@@ -879,14 +879,18 @@ export class GameScene {
     const B = this.flat[s + 1]?.block;
     if (!A || !B) return;
     const x = (A.spring.x + A.w + B.spring.x) / 2;
-    const y = A.spring.y + A.h / 2;
+    // Só a seta dourada: o Spotlight do tour já recorta o par. Ao clicar no par errado, ela cresce e quica.
     const pulse = this.opts.reducedMotion ? 0.5 : (Math.sin(this.time * 4) + 1) / 2;
     const boost = Math.max(0, this.guideBoost);
-    g.circle(x, y, this.m.h * (0.7 + pulse * 0.35 + boost * 0.5)).stroke({ width: 2 + boost * 3, color: C.gold, alpha: Math.min(1, 0.9 - pulse * 0.5 + boost) });
-    // seta apontando para a junção (some quando a Lente já está nela, para não cobrir o "×N")
-    if (this.selected === s) return;
-    const ty = A.spring.y - 8 - pulse * 6;
-    g.moveTo(x, ty).lineTo(x - 7, ty - 10).lineTo(x + 7, ty - 10).closePath().fill({ color: C.gold, alpha: 0.95 });
+    const size = 1 + boost * 0.8;
+    // quando a Lente está no par, a seta sobe para não cobrir o "×N"
+    const lift = this.selected === s && this.badge.visible ? 20 : 0;
+    const ty = Math.min(A.spring.y, B.spring.y) - 8 - lift - pulse * 6 - boost * 10;
+    g.moveTo(x, ty)
+      .lineTo(x - 7 * size, ty - 10 * size)
+      .lineTo(x + 7 * size, ty - 10 * size)
+      .closePath()
+      .fill({ color: C.gold, alpha: 0.95 });
   }
 
   destroy() {

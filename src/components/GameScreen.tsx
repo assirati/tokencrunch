@@ -36,23 +36,29 @@ type Tone = '' | 'warn' | 'ok' | 'gold';
  * - replay: botão "?" a qualquer momento.
  */
 type TourPhase = 'intro' | 'after' | 'pulse' | 'replay';
-type StepKey = 'board' | 'term' | 'guide' | 'window' | 'cost' | 'slots' | 'pulse';
+type StepKey = 'board' | 'term' | 'guide' | 'window' | 'cost' | 'slots' | 'proof' | 'pulse';
 interface TourPos {
   phase: TourPhase;
   i: number;
 }
 const SEQ: Record<TourPhase, StepKey[]> = {
   intro: ['board', 'term', 'guide'],
-  after: ['window', 'cost', 'slots'],
+  after: ['window', 'cost', 'slots', 'proof'],
   pulse: ['pulse'],
-  replay: ['board', 'term', 'window', 'cost', 'slots', 'pulse'],
+  replay: ['board', 'term', 'window', 'cost', 'slots', 'proof', 'pulse'],
 };
 
 const STUCK_MS = 20_000;
 
 
 /** Alvos do tour: áreas do canvas (pela cena) ou elementos do HUD (pelo id). */
-const DOM_TARGET: Partial<Record<StepKey, string>> = { term: 'hud-term', cost: 'hud-tokens', slots: 'hud-slots', pulse: 'btn-pulse' };
+const DOM_TARGET: Partial<Record<StepKey, string>> = {
+  term: 'hud-term',
+  cost: 'hud-tokens',
+  slots: 'hud-slots',
+  proof: 'hud-proof',
+  pulse: 'btn-pulse',
+};
 const SCENE_TARGET: Partial<Record<StepKey, 'board' | 'chamber' | 'guide'>> = { board: 'board', guide: 'guide', window: 'chamber' };
 
 export function GameScreen({ level }: { level: number }) {
@@ -257,9 +263,12 @@ export function GameScreen({ level }: { level: number }) {
     const cur = tourRef.current;
     if (!cur) return;
     const seq = SEQ[cur.phase];
-    if (cur.i + 1 < seq.length) {
-      if (seq[cur.i + 1] === 'guide') say(t('term.tutorial'), 'gold');
-      openTour({ ...cur, i: cur.i + 1 });
+    // pula passos sem alvo nesta fase (o boss não tem Prompt surpresa)
+    let nextI = cur.i + 1;
+    while (nextI < seq.length && seq[nextI] === 'proof' && !document.getElementById('hud-proof')) nextI++;
+    if (nextI < seq.length) {
+      if (seq[nextI] === 'guide') say(t('term.tutorial'), 'gold');
+      openTour({ ...cur, i: nextI });
       return;
     }
     if (cur.phase === 'after') writeTour({ done: true });
@@ -371,6 +380,7 @@ export function GameScreen({ level }: { level: number }) {
         game: t('tour.slots.game', { n: level_?.slots ?? 0 }),
         real: t('tour.slots.real'),
       },
+      proof: { key: 'proof', title: t('tour.proof.title'), game: t('tour.proof.game'), real: t('tour.proof.real') },
       pulse: { key: 'pulse', title: t('tour.pulse.title'), game: t('tour.pulse.game') },
     };
   }, [t, coarse, tour?.phase, saved, level_?.slots]);
@@ -445,8 +455,15 @@ export function GameScreen({ level }: { level: number }) {
                 </div>
               </div>
             </div>
-            <div id="hud-term" className={`term ${term.tone}`}>
-              {term.text}
+            <div className="term-row">
+              <div id="hud-term" className={`term ${term.tone}`}>
+                {term.text}
+              </div>
+              {level_.proofHint && (
+                <div id="hud-proof" className="proof-chip" title={level_.proofHint}>
+                  ★ {t('hud.proof')} · {level_.proofHint}
+                </div>
+              )}
             </div>
           </>
         )}
@@ -520,6 +537,7 @@ export function GameScreen({ level }: { level: number }) {
                 ) : (
                   <p className="intro-hint">{t(`levels.${level}`)}</p>
                 )}
+                {level < TOTAL_LEVELS && <p className="intro-proof">★ {t('intro.proofNote')}</p>}
                 <p className="intro-controls">
                   {coarse ? t('intro.controlsTouch') : t('intro.controlsMouse')}
                   <br />
@@ -569,7 +587,7 @@ export function GameScreen({ level }: { level: number }) {
         />
       )}
 
-      {phase === 'card' && card && <CardOverlay card={card} onClose={goNext} closeLabel={t('common.continue')} />}
+      {phase === 'card' && card && <CardOverlay card={card} onClose={goNext} closeLabel={t('common.continue')} countdown />}
 
       {phase === 'playing' && tour && (
         <Spotlight

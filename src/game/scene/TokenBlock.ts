@@ -98,6 +98,7 @@ export class TokenBlock extends Container {
       fillAlpha = 1;
     } else if (this.rawBytes) {
       stroke = C.byte;
+      fillAlpha = 0.55;
     }
     this.bg.clear();
     this.bg.roundRect(0, 0, w, h, r).fill({ color: fill, alpha: fillAlpha }).stroke({ width: t.border, color: stroke, alpha: 0.95 });

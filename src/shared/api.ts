@@ -23,6 +23,8 @@ export interface LevelPayload {
   /** Boss: regras de fusão congeladas do vocabulário português. */
   frozen?: Pair[];
   hasProof: boolean;
+  /** Dica do Prompt surpresa (o texto em si só chega depois do envio). */
+  proofHint?: string;
   card?: string;
 }
 
@@ -50,6 +52,7 @@ export interface CompleteResult {
   /** Recorde anterior neste texto (null se é a primeira vez). */
   previousBestMs: number | null;
   newRecord: boolean;
+  /** Pstar aqui é a meta da estrela. */
   proof?: { text: string; chunks: Chunks; P: number; Pstar: number; P0: number };
   strawberry?: { tokens: Token[]; naive: number; actual: number };
   compare?: { pt: { text: string; tokens: number }; en: { text: string; tokens: number } };

@@ -33,9 +33,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       {list('why').map((p) => (
         <p key={p}>{p}</p>
       ))}
-      <p className="signature">
-        — {AUTHOR.url ? <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a> : AUTHOR.name}
-      </p>
+      <p className="signature">{AUTHOR.url ? <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a> : AUTHOR.name}</p>
 
       <h2>{t('howTitle')}</h2>
       {list('how').map((p) => (

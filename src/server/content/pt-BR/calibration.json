@@ -1,0 +1,117 @@
+{
+  "f1-banana-bandana": {
+    "target": 6,
+    "best": 6,
+    "randomRate": 0.092
+  },
+  "f1-panela-janela": {
+    "target": 8,
+    "best": 8,
+    "randomRate": 0.027
+  },
+  "f2-andando-cantando": {
+    "target": 15,
+    "best": 13,
+    "randomRate": 0.107
+  },
+  "f2-cantava-falava": {
+    "target": 14,
+    "best": 13,
+    "randomRate": 0.055
+  },
+  "f2-comia-bebia": {
+    "target": 13,
+    "best": 12,
+    "randomRate": 0.035
+  },
+  "f3-gato-pato-rato": {
+    "target": 8,
+    "best": 7,
+    "randomRate": 0.1
+  },
+  "f3-casa-cama-capa": {
+    "target": 8,
+    "best": 7,
+    "randomRate": 0.113
+  },
+  "f4-bagre-branco": {
+    "target": 12,
+    "best": 12,
+    "randomRate": 0.093
+  },
+  "f4-fio-a-fio": {
+    "target": 3,
+    "best": 3,
+    "randomRate": 0.112
+  },
+  "f4-doce-batata": {
+    "target": 8,
+    "best": 5,
+    "randomRate": 0.127
+  },
+  "f5-papa-papao": {
+    "target": 7,
+    "best": 5,
+    "randomRate": 0.113
+  },
+  "f5-rosa-da-rosa": {
+    "target": 7,
+    "best": 4,
+    "randomRate": 0.107
+  },
+  "f6-aranha-ra": {
+    "target": 8,
+    "best": 7,
+    "randomRate": 0.128
+  },
+  "f6-quanto-tempo": {
+    "target": 6,
+    "best": 4,
+    "randomRate": 0.102
+  },
+  "f6-pinto-pipa": {
+    "target": 4,
+    "best": 3,
+    "randomRate": 0.023
+  },
+  "f7-morango": {
+    "target": 2,
+    "best": 2,
+    "randomRate": 0.015
+  },
+  "f7-frutinhas": {
+    "target": 4,
+    "best": 2,
+    "randomRate": 0.117
+  },
+  "f8-coracao-razao": {
+    "target": 20,
+    "best": 17,
+    "randomRate": 0.08
+  },
+  "f8-pao-capitao": {
+    "target": 7,
+    "best": 4,
+    "randomRate": 0.04
+  },
+  "f8-sertao": {
+    "target": 10,
+    "best": 6,
+    "randomRate": 0.035
+  },
+  "f9-romantica": {
+    "target": 50,
+    "best": 48,
+    "randomRate": 0.007
+  },
+  "f9-machado": {
+    "target": 48,
+    "best": 40,
+    "randomRate": 0.015
+  },
+  "f9-lusitana": {
+    "target": 54,
+    "best": 53,
+    "randomRate": 0.008
+  }
+}

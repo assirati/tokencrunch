@@ -4,7 +4,7 @@ import { pretokenize, pretokenizeSegments } from '@/engine/pretokenize';
 import { compactMarginFor, windowFor } from '@/engine/scoring';
 import type { Chunks, Pair } from '@/engine/types';
 import type { LevelPayload } from '@/shared/api';
-import { frozenVocab, levelsFor } from './content';
+import { calibrationFor, frozenVocab, levelsFor } from './content';
 import type { LevelDef, VariantDef } from './content/types';
 import { beamBest } from './search';
 
@@ -19,7 +19,8 @@ export interface ComputedVariant {
   B: number;
   W: number;
   compactMargin: number;
-  proof?: { initial: Chunks; Pstar: number; P0: number };
+  /** Pstar = resultado do vocabulário guloso; target = meta da estrela (calibrada). */
+  proof?: { initial: Chunks; Pstar: number; P0: number; target: number; calibrated: boolean };
   compare?: { pt: number; en: number };
 }
 
@@ -49,7 +50,9 @@ export function computeVariant(locale: string, level: LevelDef, variant: Variant
   let proof: ComputedVariant['proof'];
   if (variant.proof) {
     const p = tokenize([variant.proof]);
-    proof = { initial: p, P0: totalTokens(p), Pstar: totalTokens(applyMerges(p, greedy.merges)) };
+    const Pstar = totalTokens(applyMerges(p, greedy.merges));
+    const cal = calibrationFor(locale, variant.id);
+    proof = { initial: p, P0: totalTokens(p), Pstar, target: cal?.target ?? Pstar + level.proofSlack, calibrated: Boolean(cal) };
   }
   const compare = variant.compare
     ? { pt: totalTokens(tokenize([variant.compare.pt])), en: totalTokens(tokenize([variant.compare.en])) }
@@ -87,6 +90,7 @@ export function toPayload(c: ComputedVariant): LevelPayload {
     segments: c.segments,
     frozen: c.frozen.length ? c.frozen : undefined,
     hasProof: Boolean(c.proof),
+    proofHint: c.proof ? c.variant.proofHint : undefined,
     card: c.level.card,
   };
 }

@@ -8,6 +8,12 @@ export const AUTHOR = {
   url: 'https://assirati.com',
 };
 
+/**
+ * Rodapé de créditos (autoria, página Sobre, licença, privacidade, uso de IA).
+ * Guardado para uma fase futura: mude para `true` para mostrar na home, na página do professor e em /sobre.
+ */
+export const SHOW_CREDITS = false;
+
 /** Endereço público oficial do jogo (usado no "Como citar" e nas prévias de link). */
 export const SITE_URL = 'https://tokencrunch.assirati.com';
 

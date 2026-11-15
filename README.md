@@ -73,7 +73,26 @@ O teste de conteúdo (`npm test`) falha se alguma variante:
 - passar de 120 caracteres (145 no corpus);
 - tiver título repetido;
 - não cumprir a mecânica da própria fase (maiúsculas na 5, `[berry]` na 7, bytes de acento
-  na 8, inglês mais caro que português no boss).
+  na 8, inglês mais caro que português no boss);
+- tiver um Prompt surpresa sem dica, sem calibração, com calibração desatualizada ou fácil
+  demais.
+
+### Meta do Prompt surpresa
+
+Cada variante tem uma frase-prova e uma dica (`proofHint`), que aparece na tela durante a
+fase. A meta da estrela é calibrada para premiar estratégia, e não sorte:
+
+- **alcançável:** uma busca acha a melhor sequência de fusões com o texto cabendo na janela;
+- **difícil ao acaso:** 600 partidas com cliques aleatórios ganham a estrela no máximo 15% das
+  vezes.
+
+A meta é o maior dos dois valores (melhor resultado possível e percentil 15 das partidas
+aleatórias). Depois de mudar um texto, uma frase-prova ou os slots de uma fase, rode:
+
+```bash
+npm run tune -- --write   # recalcula as metas (src/server/content/pt-BR/calibration.json)
+npm run tune              # confere tudo
+```
 
 **Origem dos textos:** trava-línguas do folclore (tradição oral); trechos em domínio público
 (Gonçalves Dias, Casimiro de Abreu, José de Alencar, Machado de Assis, Fernando Pessoa,

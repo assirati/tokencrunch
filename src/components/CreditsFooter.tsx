@@ -1,9 +1,10 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { AUTHOR, LICENSE } from '@/lib/site';
+import { AUTHOR, LICENSE, SHOW_CREDITS } from '@/lib/site';
 
 /** Créditos: autoria, página Sobre, licença, privacidade e uso de IA. */
 export async function CreditsFooter() {
+  if (!SHOW_CREDITS) return null;
   const t = await getTranslations('credits');
   return (
     <footer className="credits">

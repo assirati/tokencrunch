@@ -128,7 +128,7 @@ export function completeLevel(opts: { session: unknown; save: unknown; log: unkn
   if (c.proof && variant.proof) {
     const proofFinal = applyMerges(c.proof.initial, opts.log);
     P = totalTokens(proofFinal);
-    proof = { text: variant.proof, chunks: c.proof.initial, P, Pstar: c.proof.Pstar, P0: c.proof.P0 };
+    proof = { text: variant.proof, chunks: c.proof.initial, P, Pstar: c.proof.target, P0: c.proof.P0 };
   }
   const result = score({
     N,
@@ -136,8 +136,8 @@ export function completeLevel(opts: { session: unknown; save: unknown; log: unkn
     B: c.B,
     compactMargin: c.compactMargin,
     P,
-    Pstar: c.proof?.Pstar ?? null,
-    proofSlack: level.proofSlack,
+    Pstar: c.proof?.target ?? null,
+    proofSlack: 0,
   });
 
   let strawberry: CompleteResult['strawberry'];

@@ -238,15 +238,18 @@ export function GameScreen({ level }: { level: number }) {
     return () => clearInterval(id);
   }, [phase, pulseReady, armPulse]);
 
-  // Jogada guiada: liga o modo guiado na cena (que pode ainda estar carregando).
+  // Jogada guiada: liga o modo guiado uma única vez, assim que a cena existir
+  // (a cena ignora pedidos depois da fusão guiada — ver GameScene.setGuide).
   const guideActive = tour?.phase === 'intro' && SEQ.intro[tour.i] === 'guide';
   useEffect(() => {
     if (!guideActive) return;
     const id = setInterval(() => {
       const s = sceneRef.current;
       const cur = tourRef.current;
-      if (s && cur?.phase === 'intro' && SEQ.intro[cur.i] === 'guide' && !s.guided) s.setGuide(true);
-    }, 150);
+      if (!s || cur?.phase !== 'intro' || SEQ.intro[cur.i] !== 'guide') return;
+      s.setGuide(true);
+      clearInterval(id);
+    }, 100);
     return () => clearInterval(id);
   }, [guideActive]);
 

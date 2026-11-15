@@ -98,13 +98,17 @@ export function Spotlight({ step, getRect, index, total, isLast, onNext, onSkip,
         </div>
         <h3 id="tour-title">{step.title}</h3>
         <div id="tour-body" aria-live="polite">
-          <p>
-            <b>{labels.inGame}:</b> {step.game}
-          </p>
-          {step.real && (
-            <p>
-              <b>{labels.inLife}:</b> {step.real}
-            </p>
+          {step.real ? (
+            <>
+              <p>
+                <b>{labels.inGame}:</b> {step.game}
+              </p>
+              <p>
+                <b>{labels.inLife}:</b> {step.real}
+              </p>
+            </>
+          ) : (
+            <p>{step.game}</p>
           )}
         </div>
         <div className="tour-actions">

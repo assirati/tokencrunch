@@ -128,6 +128,7 @@ export class GameScene {
   private boltSeed = 0;
   /** Jogada guiada do tutorial: só este par pode ser fundido. */
   private guide: Pair | null = null;
+  private guideDone = false;
   private guideBoost = 0;
   private destroyed = false;
   private rafPending = false;
@@ -447,8 +448,12 @@ export class GameScene {
 
   // ---------------------------------------------------------------- tutorial guiado
 
-  /** Liga a jogada guiada: o par mais frequente agora é o único que pode ser fundido. */
+  /**
+   * Liga a jogada guiada: o par mais frequente agora é o único que pode ser fundido.
+   * É de uso único — depois da fusão guiada (ou durante a animação dela) não liga de novo.
+   */
   setGuide(on: boolean) {
+    if (on && (this.guideDone || this.busy)) return;
     const best = on ? bestPair(this.chunks) : null;
     this.guide = best ? [best.a, best.b] : null;
     if (this.lens) this.clearSelection();
@@ -460,6 +465,11 @@ export class GameScene {
 
   private isGuideJunction(j: number): boolean {
     if (!this.guide) return true;
+    // salvaguarda: se o par guiado não existe mais no texto, a trava não pode prender o jogador
+    if (this.guideJunction() === null) {
+      this.guide = null;
+      return true;
+    }
     const A = this.flat[j];
     const B = this.flat[j + 1];
     return Boolean(A && B && A.ci === B.ci && A.block.token === this.guide[0] && B.block.token === this.guide[1]);
@@ -516,6 +526,7 @@ export class GameScene {
     }));
     this.badge.visible = false;
     this.ghost.clear();
+    if (this.guide) this.guideDone = true;
     this.guide = null;
 
     if (!reduced) {

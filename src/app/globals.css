@@ -835,3 +835,5 @@ html[data-motion='reduced'] *::after {
 .tour-balloon h3 { margin: 2px 0 6px; font-size: 18px; }
 .tour-balloon p { margin: 4px 0; font-size: 14px; line-height: 1.5; color: #cbd5e1; }
 .tour-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.intro-mission { font-size: 16px; line-height: 1.55; color: var(--text); margin: 6px auto 4px; max-width: 46ch; }
+.help-btn { min-width: 36px; padding: 0; font-size: 15px; }

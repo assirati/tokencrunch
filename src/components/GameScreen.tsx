@@ -9,16 +9,51 @@ import { GameCanvas } from '@/game/GameCanvas';
 import type { GameScene, SceneEvents, TermEvent } from '@/game/scene/GameScene';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError, fetchLevel, submitLevel } from '@/lib/api';
-import { getSaveToken, markCardSeen, rememberTitle, setSaveToken, type SeenCard } from '@/lib/progress';
+import {
+  getSaveToken,
+  markCardSeen,
+  readTour,
+  rememberTitle,
+  setSaveToken,
+  writeTour,
+  type SeenCard,
+} from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
 import { TOTAL_LEVELS, type CompleteResult, type LevelResponse } from '@/shared/api';
 import { CardOverlay } from './CardOverlay';
+import { MiniDemo } from './MiniDemo';
 import { ResultsPanel } from './ResultsPanel';
+import { Spotlight, type Rect, type SpotStep } from './Spotlight';
 
 type Phase = 'intro' | 'loading' | 'playing' | 'submitting' | 'results' | 'card' | 'locked' | 'error';
 type Tone = '' | 'warn' | 'ok' | 'gold';
 
+/**
+ * Tour contextual da fase 1:
+ * - intro: tabuleiro → mensagens → jogada guiada (só o par indicado responde);
+ * - after: logo depois da 1ª fusão, janela → tokens/custo → slots;
+ * - pulse: na primeira vez que o Pulso Térmico acende;
+ * - replay: botão "?" a qualquer momento.
+ */
+type TourPhase = 'intro' | 'after' | 'pulse' | 'replay';
+type StepKey = 'board' | 'term' | 'guide' | 'window' | 'cost' | 'slots' | 'pulse';
+interface TourPos {
+  phase: TourPhase;
+  i: number;
+}
+const SEQ: Record<TourPhase, StepKey[]> = {
+  intro: ['board', 'term', 'guide'],
+  after: ['window', 'cost', 'slots'],
+  pulse: ['pulse'],
+  replay: ['board', 'term', 'window', 'cost', 'slots', 'pulse'],
+};
+
 const STUCK_MS = 20_000;
+
+
+/** Alvos do tour: áreas do canvas (pela cena) ou elementos do HUD (pelo id). */
+const DOM_TARGET: Partial<Record<StepKey, string>> = { term: 'hud-term', cost: 'hud-tokens', slots: 'hud-slots', pulse: 'btn-pulse' };
+const SCENE_TARGET: Partial<Record<StepKey, 'board' | 'chamber' | 'guide'>> = { board: 'board', guide: 'guide', window: 'chamber' };
 
 export function GameScreen({ level }: { level: number }) {
   const t = useTranslations();
@@ -37,8 +72,14 @@ export function GameScreen({ level }: { level: number }) {
   const [submittedLog, setSubmittedLog] = useState<Pair[]>([]);
   const [rejected, setRejected] = useState(false);
   const [coarse, setCoarse] = useState(false);
+  const [tour, setTour] = useState<TourPos | null>(null);
 
   const sceneRef = useRef<GameScene | null>(null);
+  const tourRef = useRef<TourPos | null>(null);
+  const openTour = useCallback((v: TourPos | null) => {
+    tourRef.current = v;
+    setTour(v);
+  }, []);
   const lastActivity = useRef(0);
   const weakCount = useRef(0);
   const pulseOnStart = useRef(false);
@@ -82,16 +123,25 @@ export function GameScreen({ level }: { level: number }) {
         setPulseReady(pulseOnStart.current);
         setData(res);
         setPhase('playing');
+        const ts = readTour();
+        openTour(level === 1 && !ts.done && !ts.skipped ? { phase: 'intro', i: 0 } : null);
         if (res.level.frozen) say(t('term.frozen', { n: res.level.frozen.length }), 'gold');
-        else if (level === 1) say(t('term.tutorial'), 'gold');
         else say(t('term.ready'));
       } catch (e) {
         setOffline(0);
         setPhase(e instanceof ApiError && e.status === 403 ? 'locked' : 'error');
       }
     },
-    [level, locale, say, t],
+    [level, locale, openTour, say, t],
   );
+
+  /** Pulso Térmico liberado; na primeira vez, o tour mostra o balão dele. */
+  const armPulse = useCallback(() => {
+    setPulseReady(true);
+    say(t('term.pulseReady'), 'gold');
+    const ts = readTour();
+    if (!tourRef.current && ts.done && !ts.skipped && !ts.pulseSeen) openTour({ phase: 'pulse', i: 0 });
+  }, [openTour, say, t]);
 
   // ---------------------------------------------------------------- envio
 
@@ -157,27 +207,73 @@ export function GameScreen({ level }: { level: number }) {
       onTerm: describe,
       onMerge: (weak) => {
         lastActivity.current = Date.now();
+        // fim da jogada guiada: os balões seguintes esperam o Crush terminar
+        if (tourRef.current?.phase === 'intro') {
+          openTour(null);
+          setTimeout(() => {
+            if (!submitted.current) openTour({ phase: 'after', i: 0 });
+          }, 1100);
+          return;
+        }
         if (weak) {
           weakCount.current++;
-          if (weakCount.current >= 2) setPulseReady(true);
+          if (weakCount.current >= 2 && !pulseReady) armPulse();
         }
       },
       onSlotsExhausted: () => void submit(),
     }),
-    [describe, say, submit, t],
+    [armPulse, describe, openTour, pulseReady, say, submit, t],
   );
 
-  // Pulso Térmico aparece para quem travou: 20 s sem fundir nada.
+  // Pulso Térmico aparece para quem travou: 20 s sem fundir nada (o tempo do tour não conta).
   useEffect(() => {
     if (phase !== 'playing') return;
     const id = setInterval(() => {
-      if (!pulseReady && Date.now() - lastActivity.current > STUCK_MS) {
-        setPulseReady(true);
-        say(t('term.pulseReady'), 'gold');
+      if (tourRef.current) {
+        lastActivity.current = Date.now();
+        return;
       }
+      if (!pulseReady && Date.now() - lastActivity.current > STUCK_MS) armPulse();
     }, 1000);
     return () => clearInterval(id);
-  }, [phase, pulseReady, say, t]);
+  }, [phase, pulseReady, armPulse]);
+
+  // Jogada guiada: liga o modo guiado na cena (que pode ainda estar carregando).
+  const guideActive = tour?.phase === 'intro' && SEQ.intro[tour.i] === 'guide';
+  useEffect(() => {
+    if (!guideActive) return;
+    const id = setInterval(() => {
+      const s = sceneRef.current;
+      const cur = tourRef.current;
+      if (s && cur?.phase === 'intro' && SEQ.intro[cur.i] === 'guide' && !s.guided) s.setGuide(true);
+    }, 150);
+    return () => clearInterval(id);
+  }, [guideActive]);
+
+  const tourNext = useCallback(() => {
+    const cur = tourRef.current;
+    if (!cur) return;
+    const seq = SEQ[cur.phase];
+    if (cur.i + 1 < seq.length) {
+      if (seq[cur.i + 1] === 'guide') say(t('term.tutorial'), 'gold');
+      openTour({ ...cur, i: cur.i + 1 });
+      return;
+    }
+    if (cur.phase === 'after') writeTour({ done: true });
+    if (cur.phase === 'pulse') writeTour({ pulseSeen: true });
+    lastActivity.current = Date.now();
+    openTour(null);
+  }, [openTour, say, t]);
+
+  const tourSkip = useCallback(() => {
+    const cur = tourRef.current;
+    if (!cur) return;
+    sceneRef.current?.setGuide(false);
+    if (cur.phase !== 'replay') writeTour({ done: true, skipped: true, pulseSeen: true });
+    lastActivity.current = Date.now();
+    openTour(null);
+    say(t('term.ready'));
+  }, [openTour, say, t]);
 
   const pulse = useCallback(() => {
     if (!pulseReady || !sceneRef.current) return;
@@ -192,6 +288,9 @@ export function GameScreen({ level }: { level: number }) {
     (e: KeyboardEvent<HTMLDivElement>) => {
       const s = sceneRef.current;
       if (!s || phase !== 'playing') return;
+      // durante um balão explicativo o tabuleiro não responde (na jogada guiada, sim)
+      const cur = tourRef.current;
+      if (cur && SEQ[cur.phase][cur.i] !== 'guide') return;
       const dirs: Record<string, 'left' | 'right' | 'up' | 'down'> = {
         ArrowLeft: 'left',
         ArrowRight: 'right',
@@ -243,6 +342,51 @@ export function GameScreen({ level }: { level: number }) {
   const W = level_?.window ?? 0;
   const N0 = level_ ? totalTokens(level_.chunks) : 1;
   const over = hud.N > W;
+  const saved = N0 - hud.N;
+
+  const steps = useMemo((): Record<StepKey, SpotStep> => {
+    return {
+      board: { key: 'board', title: t('tour.board.title'), game: t('tour.board.game'), real: t('tour.board.real') },
+      term: { key: 'term', title: t('tour.term.title'), game: t('tour.term.game') },
+      guide: {
+        key: 'guide',
+        title: t('tour.guide.title'),
+        game: coarse ? t('tour.guide.gameTouch') : t('tour.guide.gameMouse'),
+        real: t('tour.guide.real'),
+        guided: true,
+      },
+      window: {
+        key: 'window',
+        title: t('tour.window.title'),
+        game: `${tour?.phase === 'after' && saved > 0 ? `${t('tour.saved', { n: saved })} ` : ''}${t('tour.window.game')}`,
+        real: t('tour.window.real'),
+      },
+      cost: { key: 'cost', title: t('tour.cost.title'), game: t('tour.cost.game'), real: t('tour.cost.real') },
+      slots: {
+        key: 'slots',
+        title: t('tour.slots.title'),
+        game: t('tour.slots.game', { n: level_?.slots ?? 0 }),
+        real: t('tour.slots.real'),
+      },
+      pulse: { key: 'pulse', title: t('tour.pulse.title'), game: t('tour.pulse.game') },
+    };
+  }, [t, coarse, tour?.phase, saved, level_?.slots]);
+
+  const getRect = useCallback((key: string): Rect | null => {
+    const what = SCENE_TARGET[key as StepKey];
+    if (what) return sceneRef.current?.rectOf(what) ?? null;
+    const id = DOM_TARGET[key as StepKey];
+    const r = id ? document.getElementById(id)?.getBoundingClientRect() : undefined;
+    return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+  }, []);
+
+  const tourLabels = useMemo(
+    () => ({ next: t('tour.next'), done: t('tour.done'), skip: t('tour.skip'), inGame: t('tour.inGame'), inLife: t('tour.inLife') }),
+    [t],
+  );
+  // numeração única para o tour da fase 1 (intro + after = 6 passos)
+  const tourIndex = tour ? (tour.phase === 'after' ? SEQ.intro.length + tour.i : tour.i) : 0;
+  const tourTotal = tour ? (tour.phase === 'intro' || tour.phase === 'after' ? SEQ.intro.length + SEQ.after.length : SEQ[tour.phase].length) : 0;
 
   return (
     <main className="game">
@@ -259,11 +403,22 @@ export function GameScreen({ level }: { level: number }) {
             {t('common.level', { n: level })}
             {level_ && <span> · {level_.variant.title}</span>}
           </div>
+          {level_ && phase === 'playing' && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm help-btn"
+              aria-label={t('common.help')}
+              title={t('common.help')}
+              onClick={() => openTour({ phase: 'replay', i: 0 })}
+            >
+              ?
+            </button>
+          )}
         </div>
         {level_ && (
           <>
             <div className="hud-meters">
-              <div>
+              <div id="hud-tokens">
                 <div className="meter-label">
                   <span>
                     {t('hud.tokens')} <b className={over ? 'over' : 'ok'}>{hud.N}</b> · {t('hud.window')} <b>{W}</b>
@@ -275,7 +430,7 @@ export function GameScreen({ level }: { level: number }) {
                   <div className="bar-mark" style={{ left: `${(W / N0) * 100}%` }} />
                 </div>
               </div>
-              <div>
+              <div id="hud-slots">
                 <div className="meter-label">
                   <span>{t('hud.vocab')}</span>
                   <b>{t('hud.slots', { used: hud.used, total: level_.slots })}</b>
@@ -287,7 +442,9 @@ export function GameScreen({ level }: { level: number }) {
                 </div>
               </div>
             </div>
-            <div className={`term ${term.tone}`}>{term.text}</div>
+            <div id="hud-term" className={`term ${term.tone}`}>
+              {term.text}
+            </div>
           </>
         )}
       </header>
@@ -309,6 +466,7 @@ export function GameScreen({ level }: { level: number }) {
       {level_ && (
         <footer className="actions">
           <button
+            id="btn-pulse"
             type="button"
             className={`btn btn-sm${pulseReady ? ' pulse-ready' : ''}`}
             disabled={!pulseReady || phase !== 'playing'}
@@ -348,7 +506,17 @@ export function GameScreen({ level }: { level: number }) {
               <p className="term warn">{rejected ? t('term.rejected') : t('intro.error')}</p>
             ) : (
               <>
-                <p className="intro-hint">{t(`levels.${level}`)}</p>
+                {level === 1 ? (
+                  <>
+                    <div className="kicker" style={{ color: 'var(--amber-2)' }}>
+                      {t('intro.missionTitle')}
+                    </div>
+                    <p className="intro-mission">{t('intro.mission')}</p>
+                    <MiniDemo reduced={reducedMotion} />
+                  </>
+                ) : (
+                  <p className="intro-hint">{t(`levels.${level}`)}</p>
+                )}
                 <p className="intro-controls">
                   {coarse ? t('intro.controlsTouch') : t('intro.controlsMouse')}
                   <br />
@@ -399,6 +567,19 @@ export function GameScreen({ level }: { level: number }) {
       )}
 
       {phase === 'card' && card && <CardOverlay card={card} onClose={goNext} closeLabel={t('common.continue')} />}
+
+      {phase === 'playing' && tour && (
+        <Spotlight
+          step={steps[SEQ[tour.phase][tour.i]]}
+          getRect={getRect}
+          index={tourIndex}
+          total={tourTotal}
+          isLast={tour.i === SEQ[tour.phase].length - 1}
+          onNext={tourNext}
+          onSkip={tourSkip}
+          labels={tourLabels}
+        />
+      )}
 
       {offline > 0 && (
         <div className="offline" role="status">

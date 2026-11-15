@@ -11,7 +11,6 @@ export interface Rect {
 
 export interface SpotStep {
   key: string;
-  rect: () => Rect | null;
   title: string;
   game: string;
   real?: string;
@@ -21,6 +20,8 @@ export interface SpotStep {
 
 interface Props {
   step: SpotStep;
+  /** Onde está o alvo agora (chamado a cada quadro, fora da renderização). */
+  getRect: (key: string) => Rect | null;
   index: number;
   total: number;
   isLast: boolean;
@@ -39,7 +40,7 @@ const sameRect = (a: Rect | null, b: Rect | null) =>
     Math.abs(a.height - b.height) < 0.5);
 
 /** Spotlight Tour: escurece a tela, recorta o alvo e mostra um balão "No jogo / Na vida real". */
-export function Spotlight({ step, index, total, isLast, onNext, onSkip, labels }: Props) {
+export function Spotlight({ step, getRect, index, total, isLast, onNext, onSkip, labels }: Props) {
   const [rect, setRect] = useState<Rect | null>(null);
   const primary = useRef<HTMLButtonElement>(null);
   const last = useRef<Rect | null>(null);
@@ -48,7 +49,7 @@ export function Spotlight({ step, index, total, isLast, onNext, onSkip, labels }
   useEffect(() => {
     let raf = 0;
     const loop = () => {
-      const r = step.rect();
+      const r = getRect(step.key);
       if (!sameRect(r, last.current)) {
         last.current = r;
         setRect(r);
@@ -57,7 +58,7 @@ export function Spotlight({ step, index, total, isLast, onNext, onSkip, labels }
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [step]);
+  }, [step, getRect]);
 
   useEffect(() => {
     if (rect) primary.current?.focus();

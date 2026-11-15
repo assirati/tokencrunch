@@ -1,5 +1,7 @@
 # TokenCrunch
 
+**Jogue em [tokencrunch.assirati.com](https://tokencrunch.assirati.com)** · criado por [Rodrigo Assirati Dias](https://assirati.com)
+
 Um puzzle em que você é o **tokenizador BPE** de um modelo de linguagem: funda pares de
 letras para o texto caber na janela de contexto. Feito para alunos do Ensino Médio e aberto
 para qualquer pessoa. Sem cadastro; o progresso fica no navegador.
@@ -25,7 +27,8 @@ Em desenvolvimento não é preciso configurar nada. Em produção, defina `GAME_
 1. Importe o repositório na Vercel (framework detectado: Next.js).
 2. Em *Settings → Environment Variables*, crie `GAME_SECRET` com um valor aleatório longo:
    `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
-3. Opcional: `NEXT_PUBLIC_SITE_URL` com a URL pública (usada nas prévias de link).
+3. Opcional: `NEXT_PUBLIC_SITE_URL`, para usar outro endereço público (num fork, por exemplo). Sem ela, o
+   jogo usa `https://tokencrunch.assirati.com` nas prévias de link e no "Como citar".
 
 Trocar o `GAME_SECRET` invalida os saves existentes: os alunos recomeçam da fase 1.
 

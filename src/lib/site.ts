@@ -5,8 +5,11 @@ export const AUTHOR = {
   abnt: 'DIAS, Rodrigo Assirati',
   apa: 'Dias, R. A.',
   /** Link da página pessoal (deixe vazio para mostrar só o nome). */
-  url: '',
+  url: 'https://assirati.com',
 };
+
+/** Endereço público oficial do jogo (usado no "Como citar" e nas prévias de link). */
+export const SITE_URL = 'https://tokencrunch.assirati.com';
 
 export const LICENSE = {
   name: 'CC BY-NC-SA 4.0',
@@ -15,9 +18,7 @@ export const LICENSE = {
 
 export const RELEASE_YEAR = 2026;
 
+/** `NEXT_PUBLIC_SITE_URL` permite trocar o endereço (ex.: num fork); sem ela, vale o oficial. */
 export function siteUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
-  );
+  return process.env.NEXT_PUBLIC_SITE_URL || SITE_URL;
 }

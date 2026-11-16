@@ -27,6 +27,8 @@ export class TokenBlock extends Container {
   highlightTarget = 0;
   /** null = cor normal; 0–1 = Pulso Térmico. */
   heat: number | null = null;
+  /** Deslocamento horizontal fora da mola (o "tranco" que ensina o arrasto na jogada guiada). */
+  nudge = 0;
 
   private readonly bg = new Graphics();
   private readonly glow = new Graphics();
@@ -116,7 +118,7 @@ export class TokenBlock extends Container {
   tick(dt: number, time: number, reduced: boolean) {
     if (reduced) this.spring.snap();
     else this.spring.step(dt);
-    this.position.set(this.spring.x + this.w / 2, this.spring.y + this.h / 2);
+    this.position.set(this.spring.x + this.w / 2 + this.nudge, this.spring.y + this.h / 2);
     this.highlight += (this.highlightTarget - this.highlight) * Math.min(1, dt * 14);
     this.glow.alpha = this.highlight * (reduced ? 1 : 0.75 + 0.25 * Math.sin(time * 9));
   }

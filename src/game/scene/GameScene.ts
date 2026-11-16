@@ -62,6 +62,29 @@ interface Lens {
   count: number;
 }
 
+/** Arrasto de um bloco até o vizinho: é assim que se funde no toque (e também com o mouse). */
+interface Drag {
+  id: number;
+  /** Índice, em `flat`, do bloco agarrado. */
+  k: number;
+  x0: number;
+  y0: number;
+  /** Passou do limiar: deixou de ser um toque. */
+  moved: boolean;
+  /** -1 = vizinho da esquerda, 1 = da direita, 0 = nenhum. */
+  side: -1 | 0 | 1;
+  /** O par desse lado pode ser fundido (não é grampo, nem borda, e o guia permite). */
+  ok: boolean;
+  locked: boolean;
+  /** Já bateu no grampo nesta direção (o "clang" toca uma vez só). */
+  bumped: boolean;
+  /** Perto o bastante do vizinho: soltar funde. */
+  armed: boolean;
+}
+
+/** Distância (px) que separa um toque de um arrasto. */
+const DRAG_START = 8;
+
 const FONT_NAME = 'TC-Mono';
 let installedFor: string | null = null;
 
@@ -130,6 +153,10 @@ export class GameScene {
   private guide: Pair | null = null;
   private guideDone = false;
   private guideBoost = 0;
+  private drag: Drag | null = null;
+  /** O pointertap que vem depois de um arrasto não conta como clique. */
+  private suppressTap = false;
+  private nudged: TokenBlock[] = [];
   private destroyed = false;
   private rafPending = false;
 
@@ -155,7 +182,8 @@ export class GameScene {
     this.makeLabel = (text, size) => new BitmapText({ text, style: { fontFamily: FONT_NAME, fontSize: size } });
 
     opts.host.appendChild(app.canvas);
-    app.canvas.style.touchAction = 'manipulation';
+    // Sem isso o navegador trata o arrasto como rolagem (ou "puxar para atualizar") e cancela o gesto.
+    app.canvas.style.touchAction = 'none';
     app.canvas.setAttribute('aria-hidden', 'true');
 
     this.initial = opts.chunks;
@@ -189,7 +217,12 @@ export class GameScene {
     app.stage.hitArea = app.screen;
     app.stage.on('pointermove', this.onPointerMove);
     app.stage.on('pointertap', this.onPointerTap);
+    app.stage.on('pointerdown', this.onPointerDown);
+    app.stage.on('globalpointermove', this.onDragMove);
+    app.stage.on('pointerup', this.onPointerUp);
+    app.stage.on('pointerupoutside', this.onPointerUp);
     app.canvas.addEventListener('pointerleave', this.onPointerLeave);
+    app.canvas.addEventListener('pointercancel', this.cancelDrag);
     app.ticker.add((t) => this.update(t.deltaMS));
 
     this.resizeObserver = new ResizeObserver(() => this.scheduleResize());
@@ -307,7 +340,7 @@ export class GameScene {
   private onPointerMove = (e: FederatedPointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     this.pointer = { x: e.global.x, y: e.global.y, inside: true };
-    if (this.busy || this.finished) return;
+    if (this.busy || this.finished || this.drag?.moved) return;
     const j = this.junctionAt(e.global.x, e.global.y);
     if (j === null || !this.isGuideJunction(j)) {
       if (this.lens) this.clearSelection();
@@ -315,7 +348,11 @@ export class GameScene {
   };
 
   private onPointerTap = (e: FederatedPointerEvent) => {
-    if (this.busy || this.finished) return;
+    if (this.suppressTap) {
+      this.suppressTap = false;
+      return;
+    }
+    if (this.busy || this.finished || this.drag) return;
     const j = this.junctionAt(e.global.x, e.global.y);
     if (j !== null && !this.isGuideJunction(j)) return this.refuseGuide();
     if (e.pointerType === 'mouse') {
@@ -324,16 +361,157 @@ export class GameScene {
       this.crushSelected();
       return;
     }
-    // toque: 1º toque acende a Lente; 2º toque no mesmo par faz o Crush
+    // toque: só acende a Lente; quem funde é o arrasto
     if (j === null) this.clearSelection();
-    else if (j === this.selected) this.crushSelected();
     else this.select(j);
   };
 
-  private onPointerLeave = () => {
+  private onPointerLeave = (e: PointerEvent) => {
+    // No toque, o navegador dispara pointerleave logo depois de o dedo sair da tela.
+    // Só o mouse "sai" do tabuleiro; no meio de um arrasto, a Lente fica.
+    if (e.pointerType !== 'mouse' || this.drag) return;
     this.pointer.inside = false;
     if (!this.busy && this.lens && !this.lens.locked) this.clearSelection();
   };
+
+  // ---------------------------------------------------------------- arrasto
+
+  private onPointerDown = (e: FederatedPointerEvent) => {
+    this.suppressTap = false;
+    if (this.drag || this.busy || this.finished) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const k = this.blockAt(e.global.x, e.global.y, e.pointerType !== 'mouse');
+    if (k === null) return;
+    this.drag = { id: e.pointerId, k, x0: e.global.x, y0: e.global.y, moved: false, side: 0, ok: false, locked: false, bumped: false, armed: false };
+  };
+
+  private onDragMove = (e: FederatedPointerEvent) => {
+    const d = this.drag;
+    if (!d || e.pointerId !== d.id) return;
+    if (this.busy || this.finished) return this.cancelDrag();
+    const dx = e.global.x - d.x0;
+    const dy = e.global.y - d.y0;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < DRAG_START) return;
+      d.moved = true;
+      // o bloco agarrado passa por cima do vizinho
+      const blk = this.flat[d.k]?.block;
+      if (blk) this.blocksLayer.addChild(blk);
+    }
+    const side = Math.abs(dx) >= DRAG_START && Math.abs(dx) >= Math.abs(dy) * 0.5 ? (dx > 0 ? 1 : -1) : 0;
+    if (side !== d.side) this.setDragSide(d, side);
+    this.dragVisual(d, Math.abs(dx));
+  };
+
+  private onPointerUp = (e: FederatedPointerEvent) => {
+    const d = this.drag;
+    if (!d || e.pointerId !== d.id) return;
+    this.drag = null;
+    this.restoreAround(d.k);
+    // sem movimento foi um toque: quem decide é o pointertap
+    if (!d.moved) return;
+    this.suppressTap = true;
+    if (d.armed) this.crushSelected();
+  };
+
+  private cancelDrag = () => {
+    const d = this.drag;
+    if (!d) return;
+    this.drag = null;
+    this.restoreAround(d.k);
+  };
+
+  /** Bloco sob o ponteiro. No toque aceita uma folga, porque o dedo cobre mais que um bloco pequeno. */
+  private blockAt(px: number, py: number, touch: boolean): number | null {
+    const slack = touch ? Math.max(10, this.m.gapY) : this.m.gapX / 2 + 1;
+    let best: number | null = null;
+    let bd = Infinity;
+    this.flat.forEach(({ block: b }, k) => {
+      const dx = Math.max(b.spring.tx - px, 0, px - (b.spring.tx + b.w));
+      const dy = Math.max(b.spring.ty - py, 0, py - (b.spring.ty + b.h));
+      const dist = Math.hypot(dx, dy);
+      if (dist <= slack && dist < bd) {
+        bd = dist;
+        best = k;
+      }
+    });
+    return best;
+  }
+
+  /** O arrasto mudou de lado: escolhe o par desse lado (ou nenhum). */
+  private setDragSide(d: Drag, side: -1 | 0 | 1) {
+    this.restoreAround(d.k);
+    d.side = side;
+    d.ok = d.locked = d.bumped = d.armed = false;
+    const j = side > 0 ? d.k : d.k - 1;
+    if (side === 0 || j < 0 || j > this.flat.length - 2) {
+      if (this.lens) this.clearSelection();
+      return;
+    }
+    if (!this.isGuideJunction(j)) {
+      if (this.lens) this.clearSelection();
+      this.refuseGuide();
+      return;
+    }
+    this.select(j);
+    d.locked = Boolean(this.lens?.locked);
+    d.ok = !d.locked;
+  }
+
+  /** O bloco segue o dedo até o vizinho; no grampo ele bate e para. */
+  private dragVisual(d: Drag, dist: number) {
+    const r = this.flowR;
+    const A = this.flat[d.k]?.block;
+    if (!r || !A || d.side === 0) return;
+    const baseX = (k: number) => this.board.x + r.xs[k];
+    const n = d.k + d.side;
+    const N = this.flat[n]?.block;
+    const sameRow = r.rows[n] === r.rows[d.k];
+    if (!d.ok || !N) {
+      let off = Math.min(dist, 5);
+      if (d.locked && N) {
+        const gap = d.side > 0 ? baseX(n) - (baseX(d.k) + A.w) : baseX(d.k) - (baseX(n) + N.w);
+        const wall = sameRow ? Math.max(0, gap / 2 - 1) : 4;
+        off = Math.min(dist, wall);
+        if (!d.bumped && dist > wall + 10) {
+          d.bumped = true;
+          this.opts.sfx.clang();
+          this.shake(3, 0.15);
+          this.clampFlash = 0.45;
+          this.ev.onTerm({ code: 'pairLocked' });
+        }
+      }
+      A.spring.tx = baseX(d.k) + d.side * off;
+      return;
+    }
+    // par quebrado entre linhas: não há para onde ir na tela, então vale uma distância fixa
+    const reach = sameRow ? Math.abs(baseX(n) + N.w / 2 - (baseX(d.k) + A.w / 2)) : this.m.h * 1.5;
+    const commit = Math.min(34, Math.max(14, reach * 0.45));
+    // os dois encostam e se sobrepõem um pouco, mas continuam legíveis
+    const off = Math.min(dist, reach * 0.4);
+    A.spring.tx = baseX(d.k) + d.side * off;
+    N.spring.tx = baseX(n) - d.side * off * 0.25;
+    const armed = dist >= commit;
+    if (armed !== d.armed) {
+      d.armed = armed;
+      A.scale.set(armed ? 1.08 : 1);
+      N.scale.set(armed ? 1.08 : 1);
+      if (armed) this.opts.sfx.click();
+    }
+  }
+
+  /** Devolve o bloco agarrado e os vizinhos ao lugar deles. */
+  private restoreAround(k: number) {
+    const r = this.flowR;
+    if (!r) return;
+    for (let i = k - 1; i <= k + 1; i++) {
+      const f = this.flat[i];
+      if (!f) continue;
+      f.block.spring.tx = this.board.x + r.xs[i];
+      f.block.spring.ty = this.board.y + r.ys[i];
+      f.block.scale.set(1);
+    }
+  }
 
   private junctionAt(px: number, py: number): number | null {
     const n = this.flat.length;
@@ -676,6 +854,8 @@ export class GameScene {
   reset() {
     if (this.busy) return;
     this.tweens.clear();
+    this.drag = null;
+    this.suppressTap = false;
     this.chunks = this.initial;
     this.log = [];
     this.vocab = buildVocabIndex(this.opts.frozen ?? []);
@@ -701,12 +881,14 @@ export class GameScene {
 
   lock() {
     this.finished = true;
+    this.cancelDrag();
     this.clearSelection();
   }
 
   /** Vitória: os blocos giram e mostram os IDs numéricos que o modelo recebe. */
   async revealIds() {
     this.finished = true;
+    this.cancelDrag();
     this.clearSelection();
     const reduced = this.opts.reducedMotion;
     const blocks = this.flat.map((f) => f.block);
@@ -751,6 +933,24 @@ export class GameScene {
     this.drawClamps();
     this.drawLens(dt);
     this.drawGhost();
+    this.drawNudge();
+  }
+
+  /** Jogada guiada: de tempos em tempos, o par indicado dá um tranco um na direção do outro. */
+  private drawNudge() {
+    for (const b of this.nudged) b.nudge = 0;
+    this.nudged = [];
+    if (!this.guide || this.busy || this.finished || this.drag?.moved || this.opts.reducedMotion) return;
+    const s = this.guideJunction();
+    const A = s === null ? undefined : this.flat[s]?.block;
+    const B = s === null ? undefined : this.flat[s + 1]?.block;
+    if (!A || !B) return;
+    const p = (this.time % 1.6) / 1.6;
+    if (p > 0.3) return;
+    const amp = Math.max(4, this.m.gapX + 3) * Math.sin((p / 0.3) * Math.PI);
+    A.nudge = amp;
+    B.nudge = -amp * 0.5;
+    this.nudged = [A, B];
   }
 
   private drawLaser() {
@@ -898,6 +1098,7 @@ export class GameScene {
     this.destroyed = true;
     this.resizeObserver.disconnect();
     this.app.canvas.removeEventListener('pointerleave', this.onPointerLeave);
+    this.app.canvas.removeEventListener('pointercancel', this.cancelDrag);
     this.tweens.clear();
     this.app.destroy({ removeView: true }, { children: true });
   }

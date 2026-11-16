@@ -61,8 +61,8 @@
   "intro": {
     "start": "Começar",
     "loading": "CARREGANDO PROMPT…",
-    "controlsMouse": "Passe o mouse entre dois blocos para acender a Lente · clique para fundir",
-    "controlsTouch": "Toque entre dois blocos para acender a Lente · toque de novo para fundir",
+    "controlsMouse": "Passe o mouse entre dois blocos para acender a Lente · clique ou arraste um até o outro para fundir",
+    "controlsTouch": "Toque num bloco para acender a Lente · arraste até o vizinho para fundir",
     "controlsKeys": "Teclado: setas movem a Lente · Enter funde · H pede ajuda",
     "locked": "Esta fase ainda está bloqueada.",
     "error": "Não foi possível carregar a fase.",
@@ -296,7 +296,7 @@
     "guide": {
       "title": "Sua vez",
       "gameMouse": "Clique no par indicado pela seta dourada.",
-      "gameTouch": "Toque no par indicado pela seta dourada e toque de novo para fundir.",
+      "gameTouch": "Arraste um dos blocos indicados pela seta dourada até o outro.",
       "real": "Juntar o par mais repetido é o que um tokenizador faz."
     },
     "window": {

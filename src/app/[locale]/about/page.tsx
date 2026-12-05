@@ -4,7 +4,7 @@ import { CreditsFooter } from '@/components/CreditsFooter';
 import { Link } from '@/i18n/navigation';
 import { alternates } from '@/lib/alternates';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
-import { LICENSE, licenseUrl } from '@/lib/site';
+import { AUTHOR, LICENSE, licenseUrl } from '@/lib/site';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -67,6 +67,14 @@ export default async function About({ params }: { params: Promise<{ locale: stri
           {licenseUrl(locale).replace('https://', '')}
         </a>
       </p>
+
+      {AUTHOR.contact && (
+        <p className="about-contact">
+          <a href={AUTHOR.contact} rel="author" target="_blank">
+            {t('contact')}
+          </a>
+        </p>
+      )}
 
       <CreditsFooter />
     </main>

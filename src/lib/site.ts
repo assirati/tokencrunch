@@ -4,8 +4,8 @@ export const AUTHOR = {
   /** Sobrenome em maiúsculas para a referência ABNT. */
   abnt: 'DIAS, Rodrigo Assirati',
   apa: 'Dias, R. A.',
-  /** Link da página pessoal (deixe vazio para mostrar só o nome). */
-  url: 'https://assirati.com',
+  /** Link do "Entre em contato com o autor", no fim da página Sobre (vazio esconde o link). */
+  contact: 'https://www.linkedin.com/in/assirati/',
 };
 
 /** Endereço público oficial do jogo (usado no "Como citar" e nas prévias de link). */

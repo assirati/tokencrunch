@@ -357,7 +357,6 @@
     "confirm": "Apagar e recomeçar"
   },
   "credits": {
-    "createdBy": "Criado por <link>{name}</link>",
     "classroom": "Quer usar em sala de aula?",
     "about": "Sobre",
     "license": "Licença {license}",
@@ -443,6 +442,7 @@
     "privacy": "O jogo não pede cadastro, não usa cookies de rastreamento e não coleta dados pessoais. O progresso fica guardado só no seu navegador, e o servidor apenas confere as jogadas e devolve o progresso assinado. Para contar as visitas, o site usa o GoatCounter, que não usa cookies e não identifica quem visita.",
     "licenseTitle": "Licença",
     "license": "O TokenCrunch é distribuído sob a licença {license}: você pode copiar, adaptar e compartilhar para fins não comerciais, desde que dê crédito e use a mesma licença. Os textos em domínio público continuam em domínio público, e as bibliotecas e fontes usadas mantêm as próprias licenças.",
-    "creditsTitle": "Créditos"
+    "creditsTitle": "Créditos",
+    "contact": "Entre em contato com o autor"
   }
 }

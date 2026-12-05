@@ -358,7 +358,6 @@
     "confirm": "Erase and start over"
   },
   "credits": {
-    "createdBy": "Created by <link>{name}</link>",
     "classroom": "Want to use it in class?",
     "about": "About",
     "license": "{license} license",
@@ -444,6 +443,7 @@
     "privacy": "The game doesn't ask you to sign up, doesn't use tracking cookies and doesn't collect personal data. Your progress is stored only in your browser, and the server only checks your moves and sends back signed progress. To count visits, the site uses GoatCounter, which doesn't use cookies and doesn't identify visitors.",
     "licenseTitle": "License",
     "license": "TokenCrunch is released under the {license} license. You may copy, adapt and share it for non-commercial purposes, as long as you give credit and use the same license. Public domain texts stay in the public domain, and the libraries and fonts used keep their own licenses.",
-    "creditsTitle": "Credits"
+    "creditsTitle": "Credits",
+    "contact": "Contact the author"
   }
 }

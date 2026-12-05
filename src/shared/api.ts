@@ -5,11 +5,31 @@
 import type { Chunks, Pair, Rules, Token } from '@/engine/types';
 
 export type LevelKind = 'standard' | 'strawberry' | 'corpus' | 'boss';
-export const TOTAL_LEVELS = 10;
+export type Act = 1 | 2 | 3 | 4;
+
+/**
+ * Layout das fases, igual em todos os idiomas (o teste de conteúdo confere).
+ * Não é segredo: o cliente usa para o mapa e para o título de cada fase.
+ */
+export const ACTS: ReadonlyArray<{ act: Act; levels: readonly number[] }> = [
+  { act: 1, levels: [1, 2, 3, 4] },
+  { act: 2, levels: [5, 6, 7, 8, 9] },
+  { act: 3, levels: [10, 11, 12, 13] },
+  { act: 4, levels: [14, 15, 16] },
+];
+export const TOTAL_LEVELS = 16;
+/** O boss (vocabulário congelado) não tem Prompt surpresa: a 3ª estrela é ★ Perfeito. */
+export const BOSS_LEVEL = 13;
+
+export const ROMAN: Record<Act, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV' };
+
+export function actOf(level: number): Act {
+  return ACTS.find((a) => a.levels.includes(level))?.act ?? 1;
+}
 
 export interface LevelPayload {
   id: number;
-  act: 1 | 2 | 3;
+  act: Act;
   kind: LevelKind;
   variant: { id: string; title: string };
   rules: Rules;
@@ -69,7 +89,8 @@ export interface ApiError {
 
 export interface SavePayload {
   t: 'save';
-  v: 1;
+  /** 2 = layout de 16 fases. Saves v1 (10 fases) são migrados na leitura (ver shared/save.ts). */
+  v: 2;
   locale: string;
   stars: number[];
   /** Melhor tempo (ms) por variante (id estável → ms). */

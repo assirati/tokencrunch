@@ -8,12 +8,6 @@ export const AUTHOR = {
   url: 'https://assirati.com',
 };
 
-/**
- * Rodapé de créditos (autoria, página Sobre, licença, privacidade, uso de IA).
- * Guardado para uma fase futura: mude para `true` para mostrar na home, na página do professor e em /sobre.
- */
-export const SHOW_CREDITS = false;
-
 /** Endereço público oficial do jogo (usado no "Como citar" e nas prévias de link). */
 export const SITE_URL = 'https://tokencrunch.assirati.com';
 
@@ -22,7 +16,15 @@ export const LICENSE = {
   url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br',
 };
 
+/** Resumo da licença no idioma da página. */
+export function licenseUrl(locale: string): string {
+  return locale.startsWith('pt') ? LICENSE.url : 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en';
+}
+
 export const RELEASE_YEAR = 2026;
+
+/** Contador de visitas (GoatCounter: sem cookies, não identifica quem visita). Num fork, troque ou apague. */
+export const GOATCOUNTER_URL = 'https://assirati.goatcounter.com/count';
 
 /** `NEXT_PUBLIC_SITE_URL` permite trocar o endereço (ex.: num fork); sem ela, vale o oficial. */
 export function siteUrl(): string {

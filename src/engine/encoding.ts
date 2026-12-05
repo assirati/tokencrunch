@@ -1,4 +1,4 @@
-import { SPACE, type Token } from './types';
+import { SPACE, type DisplayRules, type Token } from './types';
 
 const PUA = 0xe000;
 
@@ -42,15 +42,34 @@ export interface TokenDisplay {
 /** Bloco de "abertura": o 1º byte de uma letra especial (o mesmo para ã, ç, é, õ…). */
 export const LEAD_MARK = '◌';
 
+/** Byte de continuação sozinho na exibição 'generic'. */
+export const CONT_MARK = '•';
+
+/** Caracteres que não aparecem na tela (o que cola emoji compostos, seletores de variação, espaço de largura zero). */
+const INVISIBLE = /^[\u200b-\u200f\u2060\ufe00-\ufe0f\ufeff]+$/u;
+const INVISIBLE_CHAR = /[\u200b-\u200f\u2060\ufe00-\ufe0f\ufeff]/gu;
+/** Na cápsula, o que cola emoji (ZWJ) vira `+` e os outros invisíveis viram `◇`. */
+const ZWJ_MARK = '+';
+const INVISIBLE_MARK = '◇';
+
 /**
  * Texto legível de um token, sem hexadecimal:
- * - o 1º byte de uma letra acentuada aparece como `◌` ("vem uma letra especial");
- * - o 2º byte sozinho aparece como a letra que ele completa (ã, ç, é…), marcado como pedaço.
- * Supõe o 1º byte C3 (letras À–ÿ), que cobre todo o português; o teste de conteúdo garante isso.
+ * - o 1º byte de uma letra especial aparece como `◌` ("vem uma letra especial");
+ * - na exibição 'latin' (padrão), o 2º byte sozinho aparece como a letra que ele completa
+ *   (ã, ç, é…), marcado como pedaço. Supõe o 1º byte C3 (letras À–ÿ), que cobre todo o
+ *   português; o teste de conteúdo garante isso;
+ * - na exibição 'generic', cada byte de continuação sozinho aparece como `•`
+ *   (🍕 = `◌` `•` `•` `•`).
+ *
+ * `prev` é o token que vem antes no mesmo trecho. Como as fusões só juntam vizinhos, o byte antes
+ * de um token nunca muda. Se ele abre uma letra de 2 bytes, o 2º byte aparece como a letra exata
+ * nas duas exibições (o `é` de `Até` continua `é` numa fase com emoji).
  */
-export function displayToken(token: Token, byteLevel: boolean): TokenDisplay {
-  if (!byteLevel) return { text: token, rawBytes: false };
+export function displayToken(token: Token, rules: DisplayRules, prev?: Token): TokenDisplay {
+  if (!rules.byteLevel) return { text: token, rawBytes: false };
+  const generic = rules.byteDisplay === 'generic';
   const bytes = [...token].map(symbolToByte);
+  const lead = prev ? symbolToByte([...prev].at(-1)!) : -1;
   let text = '';
   let rawBytes = false;
   let i = 0;
@@ -64,14 +83,27 @@ export function displayToken(token: Token, byteLevel: boolean): TokenDisplay {
       const ch = len === 1 ? String.fromCharCode(b) : new TextDecoder().decode(new Uint8Array(seq));
       text += ch === ' ' ? SPACE : ch;
       i += len;
+    } else if (i === 0 && b < 0xc0 && lead >= 0xc2 && lead < 0xe0) {
+      text += new TextDecoder().decode(new Uint8Array([lead, b]));
+      rawBytes = true;
+      i += 1;
     } else {
-      text += b >= 0xc0 ? LEAD_MARK : String.fromCharCode(0xc0 + (b - 0x80));
+      text += b >= 0xc0 ? LEAD_MARK : generic ? CONT_MARK : String.fromCharCode(0xc0 + (b - 0x80));
       rawBytes = true;
       i += 1;
     }
   }
+  // Invisíveis viram marca quando o token está incompleto ou só tem invisíveis (senão a cápsula
+  // esconde um pedaço dele). Num emoji composto inteiro ficam, para o emoji aparecer certo.
+  // Só acontece no Laboratório: as fases não usam esses caracteres.
+  if (rawBytes || INVISIBLE.test(text)) {
+    text = text.replace(INVISIBLE_CHAR, (ch) => (ch === '\u200d' ? ZWJ_MARK : INVISIBLE_MARK));
+  }
   return { text, rawBytes };
 }
+
+/** O texto tem emoji colorido (a cápsula não pode tingir o glifo de uma cor escura). */
+export const hasEmoji = (text: string) => /\p{Extended_Pictographic}/u.test(text);
 
 /** Nível visual da cápsula pelo número de símbolos base: 1 → 0, 2 → 1, 3–4 → 2, 5+ → 3. */
 export function tierOf(token: Token): 0 | 1 | 2 | 3 {

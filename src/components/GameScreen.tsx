@@ -19,7 +19,7 @@ import {
   type SeenCard,
 } from '@/lib/progress';
 import { useSettings } from '@/lib/settings';
-import { TOTAL_LEVELS, type CompleteResult, type LevelResponse } from '@/shared/api';
+import { actOf, BOSS_LEVEL, ROMAN, TOTAL_LEVELS, type CompleteResult, type LevelResponse } from '@/shared/api';
 import { CardOverlay } from './CardOverlay';
 import { MiniDemo } from './MiniDemo';
 import { ResultsPanel } from './ResultsPanel';
@@ -115,9 +115,9 @@ export function GameScreen({ level }: { level: number }) {
       setPhase('loading');
       setRejected(false);
       try {
-        const res = await fetchLevel({ locale, id: level, save: getSaveToken(), ...opts }, (n) => setOffline(n));
+        const res = await fetchLevel({ locale, id: level, save: getSaveToken(locale), ...opts }, (n) => setOffline(n));
         setOffline(0);
-        rememberTitle(res.level.variant.id, res.level.variant.title, level);
+        rememberTitle(locale, res.level.variant.id, res.level.variant.title, level);
         const N = totalTokens(res.level.chunks);
         hudRef.current = { N, used: 0, fits: N <= res.level.window, longest: '' };
         setHud(hudRef.current);
@@ -161,9 +161,9 @@ export function GameScreen({ level }: { level: number }) {
     setPhase('submitting');
     say(t('term.sending'));
     try {
-      const res = await submitLevel({ session: data.session, save: getSaveToken(), log }, (n) => setOffline(n));
+      const res = await submitLevel({ session: data.session, save: getSaveToken(locale), log }, (n) => setOffline(n));
       setOffline(0);
-      setSaveToken(res.save);
+      setSaveToken(locale, res.save);
       pulseOnStart.current = res.result.stars === 0;
       setResult(res.result);
       if (res.result.fits) await scene?.revealIds();
@@ -174,7 +174,7 @@ export function GameScreen({ level }: { level: number }) {
       say(t('term.rejected'), 'warn');
       setPhase('error');
     }
-  }, [data, say, t]);
+  }, [data, locale, say, t]);
 
   // ---------------------------------------------------------------- eventos da cena
 
@@ -339,10 +339,10 @@ export function GameScreen({ level }: { level: number }) {
 
   const afterResults = useCallback(() => {
     if (card) {
-      markCardSeen(card);
+      markCardSeen(locale, card);
       setPhase('card');
     } else goNext();
-  }, [card, goNext]);
+  }, [card, goNext, locale]);
 
   const labels = useMemo(
     () => ({ limit: t('hud.limit'), truncated: t('hud.truncated'), tube: t('hud.tube'), crunch: t('hud.crunch') }),
@@ -516,8 +516,7 @@ export function GameScreen({ level }: { level: number }) {
         <div className="overlay intro">
           <section className="panel" role="dialog" aria-modal="true" aria-labelledby="intro-title">
             <div className="kicker">
-              {t('common.act', { n: level <= 3 ? 'I' : level <= 7 ? 'II' : 'III' })} ·{' '}
-              {t(`map.acts.${level <= 3 ? 1 : level <= 7 ? 2 : 3}`)}
+              {t('common.act', { n: ROMAN[actOf(level)] })} · {t(`map.acts.${actOf(level)}`)}
             </div>
             <h2 id="intro-title">{t('common.level', { n: level })}</h2>
             {phase === 'locked' ? (
@@ -537,7 +536,7 @@ export function GameScreen({ level }: { level: number }) {
                 ) : (
                   <p className="intro-hint">{t(`levels.${level}`)}</p>
                 )}
-                {level < TOTAL_LEVELS && <p className="intro-proof">★ {t('intro.proofNote')}</p>}
+                {level !== BOSS_LEVEL && <p className="intro-proof">★ {t('intro.proofNote')}</p>}
                 <p className="intro-controls">
                   {coarse ? t('intro.controlsTouch') : t('intro.controlsMouse')}
                   <br />

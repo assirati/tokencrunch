@@ -11,6 +11,8 @@ function parseLevel(level: string): number | null {
   return Number.isInteger(n) && n >= 1 && n <= TOTAL_LEVELS ? n : null;
 }
 
+import { alternates } from '@/lib/alternates';
+
 export function generateStaticParams() {
   return Array.from({ length: TOTAL_LEVELS }, (_, i) => ({ level: String(i + 1) }));
 }
@@ -18,7 +20,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { locale, level } = await params;
   const t = await getTranslations({ locale, namespace: 'common' });
-  return { title: t('level', { n: parseLevel(level) ?? 1 }) };
+  const n = parseLevel(level) ?? 1;
+  return { title: t('level', { n }), alternates: alternates(locale, { pathname: '/play/[level]', params: { level: String(n) } }) };
 }
 
 export default async function PlayLevel({ params }: { params: Params }) {

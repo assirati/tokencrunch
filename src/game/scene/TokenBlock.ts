@@ -1,6 +1,6 @@
 import { BitmapText, Container, Graphics } from 'pixi.js';
-import { displayToken, tierOf } from '@/engine/encoding';
-import type { Token } from '@/engine/types';
+import { displayToken, hasEmoji, tierOf } from '@/engine/encoding';
+import type { DisplayRules, Token } from '@/engine/types';
 import type { Metrics } from '../layout';
 import { blockWidth } from '../layout';
 import { Spring2D } from '../motion';
@@ -35,10 +35,11 @@ export class TokenBlock extends Container {
   private caption: BitmapText;
   private m: Metrics | null = null;
 
-  constructor(token: Token, byteLevel: boolean, makeLabel: LabelFactory) {
+  /** `prev`: o token anterior no trecho, que decide como aparece um byte de continuação sozinho. */
+  constructor(token: Token, rules: DisplayRules, makeLabel: LabelFactory, prev?: Token) {
     super();
     this.token = token;
-    const d = displayToken(token, byteLevel);
+    const d = displayToken(token, rules, prev);
     this.display = d.text;
     this.rawBytes = d.rawBytes;
     this.shown = d.text;
@@ -102,6 +103,8 @@ export class TokenBlock extends Container {
       stroke = C.byte;
       fillAlpha = 0.55;
     }
+    // A cor do texto tinge o glifo inteiro: num emoji colorido, uma cor escura vira silhueta preta.
+    if (!this.overflow && hasEmoji(this.shown)) text = 0xffffff;
     this.bg.clear();
     this.bg.roundRect(0, 0, w, h, r).fill({ color: fill, alpha: fillAlpha }).stroke({ width: t.border, color: stroke, alpha: 0.95 });
     // brilho superior (efeito de cápsula)

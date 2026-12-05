@@ -9,6 +9,21 @@
     "best": 8,
     "randomRate": 0.027
   },
+  "l1-caneca-boneca": {
+    "target": 7,
+    "best": 7,
+    "randomRate": 0.015
+  },
+  "l1-pipoca-pacoca": {
+    "target": 9,
+    "best": 9,
+    "randomRate": 0.038
+  },
+  "l1-salada-estrada": {
+    "target": 9,
+    "best": 8,
+    "randomRate": 0.053
+  },
   "f2-andando-cantando": {
     "target": 15,
     "best": 13,
@@ -24,6 +39,16 @@
     "best": 12,
     "randomRate": 0.035
   },
+  "l2-correndo-comendo": {
+    "target": 15,
+    "best": 13,
+    "randomRate": 0.078
+  },
+  "l2-cantou-falou": {
+    "target": 13,
+    "best": 12,
+    "randomRate": 0.11
+  },
   "f3-gato-pato-rato": {
     "target": 8,
     "best": 7,
@@ -33,6 +58,46 @@
     "target": 8,
     "best": 7,
     "randomRate": 0.113
+  },
+  "l3-bola-cola-mola": {
+    "target": 7,
+    "best": 7,
+    "randomRate": 0.023
+  },
+  "l3-pao-mao-cao": {
+    "target": 7,
+    "best": 6,
+    "randomRate": 0.048
+  },
+  "l3-dente-pente": {
+    "target": 8,
+    "best": 8,
+    "randomRate": 0.038
+  },
+  "l4-quem-pulou": {
+    "target": 16,
+    "best": 14,
+    "randomRate": 0.103
+  },
+  "l4-varanda": {
+    "target": 20,
+    "best": 18,
+    "randomRate": 0.065
+  },
+  "l4-padeiro": {
+    "target": 15,
+    "best": 13,
+    "randomRate": 0.072
+  },
+  "l4-amanha": {
+    "target": 14,
+    "best": 10,
+    "randomRate": 0.093
+  },
+  "l4-cidade": {
+    "target": 12,
+    "best": 9,
+    "randomRate": 0.093
   },
   "f4-bagre-branco": {
     "target": 12,
@@ -49,6 +114,16 @@
     "best": 5,
     "randomRate": 0.127
   },
+  "l5-tres-tigres": {
+    "target": 15,
+    "best": 12,
+    "randomRate": 0.065
+  },
+  "l5-rato-roma": {
+    "target": 12,
+    "best": 9,
+    "randomRate": 0.095
+  },
   "f5-papa-papao": {
     "target": 7,
     "best": 5,
@@ -58,6 +133,21 @@
     "target": 7,
     "best": 4,
     "randomRate": 0.107
+  },
+  "l6-clara": {
+    "target": 8,
+    "best": 5,
+    "randomRate": 0.048
+  },
+  "l6-branca": {
+    "target": 10,
+    "best": 9,
+    "randomRate": 0.042
+  },
+  "l6-bela-flor": {
+    "target": 9,
+    "best": 8,
+    "randomRate": 0.033
   },
   "f6-aranha-ra": {
     "target": 8,
@@ -74,6 +164,41 @@
     "best": 3,
     "randomRate": 0.023
   },
+  "l7-paca-cara": {
+    "target": 5,
+    "best": 4,
+    "randomRate": 0.04
+  },
+  "l7-bota-bote": {
+    "target": 8,
+    "best": 7,
+    "randomRate": 0.043
+  },
+  "l8-peito-pedro": {
+    "target": 12,
+    "best": 10,
+    "randomRate": 0.118
+  },
+  "l8-sabia": {
+    "target": 13,
+    "best": 10,
+    "randomRate": 0.122
+  },
+  "l8-mafagafos": {
+    "target": 16,
+    "best": 12,
+    "randomRate": 0.055
+  },
+  "l8-vaca-malhada": {
+    "target": 13,
+    "best": 12,
+    "randomRate": 0.097
+  },
+  "l8-casa-suja": {
+    "target": 14,
+    "best": 11,
+    "randomRate": 0.065
+  },
   "f7-morango": {
     "target": 2,
     "best": 2,
@@ -83,6 +208,21 @@
     "target": 4,
     "best": 2,
     "randomRate": 0.117
+  },
+  "l9-milkshake": {
+    "target": 3,
+    "best": 2,
+    "randomRate": 0.045
+  },
+  "l9-torta": {
+    "target": 4,
+    "best": 2,
+    "randomRate": 0.137
+  },
+  "l9-sorvete": {
+    "target": 3,
+    "best": 2,
+    "randomRate": 0.033
   },
   "f8-coracao-razao": {
     "target": 20,
@@ -99,6 +239,16 @@
     "best": 6,
     "randomRate": 0.035
   },
+  "l10-maca-manha": {
+    "target": 8,
+    "best": 4,
+    "randomRate": 0.065
+  },
+  "l10-cafe-ze": {
+    "target": 7,
+    "best": 5,
+    "randomRate": 0.08
+  },
   "f9-romantica": {
     "target": 50,
     "best": 48,
@@ -113,5 +263,115 @@
     "target": 54,
     "best": 53,
     "randomRate": 0.008
+  },
+  "l11-parnasiana": {
+    "target": 33,
+    "best": 27,
+    "randomRate": 0.017
+  },
+  "l11-condoreira": {
+    "target": 37,
+    "best": 37,
+    "randomRate": 0.077
+  },
+  "l12-ditados-vovo": {
+    "target": 38,
+    "best": 36,
+    "randomRate": 0
+  },
+  "l12-quem-espera": {
+    "target": 21,
+    "best": 14,
+    "randomRate": 0.002
+  },
+  "l12-previsao": {
+    "target": 21,
+    "best": 19,
+    "randomRate": 0.02
+  },
+  "l12-recado": {
+    "target": 21,
+    "best": 18,
+    "randomRate": 0.01
+  },
+  "l12-cardapio": {
+    "target": 24,
+    "best": 19,
+    "randomRate": 0.012
+  },
+  "l14-mil-dez-mil": {
+    "target": 16,
+    "best": 15,
+    "randomRate": 0.068
+  },
+  "l14-placar": {
+    "target": 17,
+    "best": 15,
+    "randomRate": 0.098
+  },
+  "l14-quanto-custa": {
+    "target": 11,
+    "best": 9,
+    "randomRate": 0.068
+  },
+  "l14-ligue-ja": {
+    "target": 10,
+    "best": 8,
+    "randomRate": 0.01
+  },
+  "l14-ovelhas": {
+    "target": 12,
+    "best": 11,
+    "randomRate": 0.048
+  },
+  "l15-pizza": {
+    "target": 5,
+    "best": 5,
+    "randomRate": 0.082
+  },
+  "l15-lua": {
+    "target": 10,
+    "best": 9,
+    "randomRate": 0.073
+  },
+  "l15-arigato": {
+    "target": 17,
+    "best": 17,
+    "randomRate": 0.067
+  },
+  "l15-risada": {
+    "target": 4,
+    "best": 3,
+    "randomRate": 0.03
+  },
+  "l15-gol": {
+    "target": 5,
+    "best": 3,
+    "randomRate": 0.052
+  },
+  "l16-morango": {
+    "target": 19,
+    "best": 15,
+    "randomRate": 0.053
+  },
+  "l16-futebol": {
+    "target": 21,
+    "best": 17,
+    "randomRate": 0.068
+  },
+  "l16-aniversario": {
+    "target": 15,
+    "best": 10,
+    "randomRate": 0.017
+  },
+  "l16-mercado": {
+    "target": 19,
+    "best": 13,
+    "randomRate": 0.018
+  },
+  "l16-onibus": {
+    "target": 27,
+    "best": 23,
+    "randomRate": 0.092
   }
 }

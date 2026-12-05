@@ -1,22 +1,25 @@
 import { defineRouting } from 'next-intl/routing';
 
 /**
- * v1: só PT-BR. Para ligar EN-US ou IT, adicione o idioma em `locales`, crie
- * messages/<idioma>.json e as fases dele em src/server/content/<idioma>/ (cada
- * idioma precisa de textos próprios — trava-línguas não se traduzem).
+ * Dois idiomas, cada um com as próprias fases (trava-línguas não se traduzem): os textos ficam em
+ * messages/<idioma>.json e src/server/content/<idioma>/.
+ * - O português não tem prefixo; o inglês fica em /en (o código interno continua en-US).
+ * - Sem detecção pelo navegador: o link do post abre sempre em português.
+ * - Sem cookie de idioma: o jogo não grava cookies.
  */
-export const PLANNED_LOCALES = ['pt-BR', 'en-US', 'it-IT'] as const;
-
 export const routing = defineRouting({
-  locales: ['pt-BR'],
+  locales: ['pt-BR', 'en-US'],
   defaultLocale: 'pt-BR',
-  localePrefix: 'as-needed',
+  localePrefix: { mode: 'as-needed', prefixes: { 'en-US': '/en' } },
+  localeDetection: false,
+  localeCookie: false,
   pathnames: {
     '/': '/',
-    '/play': { 'pt-BR': '/jogar' },
-    '/play/[level]': { 'pt-BR': '/jogar/[level]' },
-    '/classroom': { 'pt-BR': '/sala-de-aula' },
-    '/about': { 'pt-BR': '/sobre' },
+    '/play': { 'pt-BR': '/jogar', 'en-US': '/play' },
+    '/play/[level]': { 'pt-BR': '/jogar/[level]', 'en-US': '/play/[level]' },
+    '/classroom': { 'pt-BR': '/sala-de-aula', 'en-US': '/classroom' },
+    '/about': { 'pt-BR': '/sobre', 'en-US': '/about' },
+    '/lab': { 'pt-BR': '/laboratorio', 'en-US': '/lab' },
   },
 });
 

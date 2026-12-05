@@ -1,11 +1,11 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { AUTHOR, LICENSE, SHOW_CREDITS } from '@/lib/site';
+import { AUTHOR, LICENSE, licenseUrl } from '@/lib/site';
 
-/** Créditos: autoria, página Sobre, licença, privacidade e uso de IA. */
+/** Créditos: autoria, página do professor, página Sobre, licença, privacidade e uso de IA. */
 export async function CreditsFooter() {
-  if (!SHOW_CREDITS) return null;
   const t = await getTranslations('credits');
+  const locale = await getLocale();
   return (
     <footer className="credits">
       <div>
@@ -21,9 +21,11 @@ export async function CreditsFooter() {
             ),
         })}
         {' · '}
+        <Link href="/classroom">{t('classroom')}</Link>
+        {' · '}
         <Link href="/about">{t('about')}</Link>
         {' · '}
-        <a href={LICENSE.url} rel="license" target="_blank">
+        <a href={licenseUrl(locale)} rel="license" target="_blank">
           {t('license', { license: LICENSE.name })}
         </a>
       </div>

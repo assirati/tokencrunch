@@ -4,6 +4,7 @@ import { score } from '@/engine/scoring';
 import type { Chunks, Pair } from '@/engine/types';
 import { naiveLetterCount, trueLetterCount } from '@/engine/vocab';
 import { TOTAL_LEVELS, type CompleteResult, type LevelResponse, type SavePayload } from '@/shared/api';
+import { isUnlocked as unlocked, migrateStars } from '@/shared/save';
 import { nonce, sign, verify } from './crypto';
 import { computeVariant, getLevel, toPayload } from './levels';
 
@@ -20,24 +21,26 @@ export interface SessionPayload {
 }
 
 export function emptySave(locale: string): SavePayload {
-  return { t: 'save', v: 1, locale, stars: Array(TOTAL_LEVELS).fill(0), best: {}, iat: Date.now() };
+  return { t: 'save', v: 2, locale, stars: Array(TOTAL_LEVELS).fill(0), best: {}, iat: Date.now() };
 }
 
-/** Save assinado e válido para o idioma; qualquer outra coisa vira um save vazio. */
+/**
+ * Save assinado e válido para o idioma; qualquer outra coisa vira um save vazio.
+ * Um save v1 (10 fases) volta no layout atual, com as estrelas nas posições novas.
+ */
 export function readSave(token: unknown, locale: string): SavePayload {
-  const s = verify<SavePayload>(token);
-  if (!s || s.t !== 'save' || s.v !== 1 || s.locale !== locale || !Array.isArray(s.stars)) return emptySave(locale);
+  const s = verify<Omit<SavePayload, 'v'> & { v: unknown }>(token);
+  if (!s || s.t !== 'save' || (s.v !== 1 && s.v !== 2) || s.locale !== locale || !Array.isArray(s.stars)) return emptySave(locale);
   return {
     ...s,
-    stars: Array.from({ length: TOTAL_LEVELS }, (_, i) => clampStars(s.stars[i])),
+    v: 2,
+    stars: migrateStars(s.stars, s.v),
     best: typeof s.best === 'object' && s.best ? s.best : {},
   };
 }
 
-const clampStars = (x: unknown) => (typeof x === 'number' && x >= 0 && x <= 3 ? Math.floor(x) : 0);
-
 export function isUnlocked(save: SavePayload, lvl: number): boolean {
-  return lvl === 1 || (save.stars[lvl - 2] ?? 0) >= 1;
+  return unlocked(save.stars, lvl);
 }
 
 export type StartResult =

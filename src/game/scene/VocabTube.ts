@@ -1,5 +1,5 @@
 import { Container, Graphics, type BitmapText } from 'pixi.js';
-import { tierOf } from '@/engine/encoding';
+import { hasEmoji, tierOf } from '@/engine/encoding';
 import type { Token } from '@/engine/types';
 import { Spring2D } from '../motion';
 import { C, TIER } from '../theme';
@@ -62,7 +62,7 @@ export class VocabTube extends Container {
     const idLabel = this.makeLabel(`#${id}`, this.font - 2);
     idLabel.tint = C.muted;
     const tokLabel = this.makeLabel(display, this.font);
-    tokLabel.tint = t.text;
+    tokLabel.tint = hasEmoji(display) ? 0xffffff : t.text;
     const pad = 6;
     const idW = idLabel.width + 4;
     const pillW = tokLabel.width + pad * 2;

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { PageViews } from '@/components/PageViews';
 import { routing } from '@/i18n/routing';
 import { SettingsProvider } from '@/lib/settings';
 import { siteUrl } from '@/lib/site';
@@ -23,7 +24,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     metadataBase: new URL(siteUrl()),
     title: { default: t('title'), template: `%s · ${t('title')}` },
     description: t('description'),
-    openGraph: { title: t('title'), description: t('description'), images: ['/images/logo.png'], type: 'website' },
+    openGraph: {
+      title: t('title'),
+      description: t('description'),
+      images: ['/images/logo.png'],
+      type: 'website',
+      locale: locale.replace('-', '_'),
+      alternateLocale: routing.locales.filter((l) => l !== locale).map((l) => l.replace('-', '_')),
+    },
   };
 }
 
@@ -43,6 +51,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <NextIntlClientProvider>
           <SettingsProvider>{children}</SettingsProvider>
+          <PageViews />
         </NextIntlClientProvider>
       </body>
     </html>

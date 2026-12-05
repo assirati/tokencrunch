@@ -23,7 +23,8 @@ export interface SceneOptions {
   chunks: Chunks;
   segments: number[];
   rules: Rules;
-  window: number;
+  /** Janela de contexto. `null` (Laboratório): sem limite, sem linha laser. */
+  window: number | null;
   slots: number;
   showPairCount: boolean;
   frozen?: Pair[];
@@ -94,7 +95,7 @@ function ensureFont(family: string) {
   let chars = '';
   for (let c = 0x20; c < 0x7f; c++) chars += String.fromCharCode(c);
   for (let c = 0xa0; c <= 0xff; c++) chars += String.fromCharCode(c);
-  chars += '▁◌×·▼▲→←…“”‘’';
+  chars += '▁◌×·•▼▲→←…“”‘’';
   BitmapFont.install({
     name: FONT_NAME,
     style: { fontFamily: family, fontSize: 48, fill: 0xffffff },
@@ -232,8 +233,8 @@ export class GameScene {
 
   // ---------------------------------------------------------------- construção e layout
 
-  private newBlock(token: string): TokenBlock {
-    const b = new TokenBlock(token, this.opts.rules.byteLevel, this.makeLabel);
+  private newBlock(token: string, prev?: string): TokenBlock {
+    const b = new TokenBlock(token, this.opts.rules, this.makeLabel, prev);
     b.setMetrics(this.m);
     this.blocksLayer.addChild(b);
     return b;
@@ -241,7 +242,7 @@ export class GameScene {
 
   private buildBlocks() {
     for (const row of this.blocks) for (const b of row) b.destroy({ children: true });
-    this.blocks = this.chunks.map((chunk) => chunk.map((t) => this.newBlock(t)));
+    this.blocks = this.chunks.map((chunk) => chunk.map((t, i) => this.newBlock(t, chunk[i - 1])));
   }
 
   private rebuildFlat() {
@@ -277,8 +278,8 @@ export class GameScene {
       this.tube.setRect(pad, H - pad - tubeH, W - 2 * pad, tubeH, false);
       this.board = { x: pad + 8, y: pad + 20, w: W - 2 * pad - 16, h: H - tubeH - 3 * pad - 34 };
     }
-    const initialItems = this.items(this.initial.map((c) => c.map((t) => ({ chars: [...displayToken(t, this.opts.rules.byteLevel).text].length }))));
-    const font = fitFont(initialItems, this.board.w, this.board.h, this.opts.window, 11, vertical ? 28 : 22);
+    const initialItems = this.items(this.initial.map((c) => c.map((t) => ({ chars: [...displayToken(t, this.opts.rules).text].length }))));
+    const font = fitFont(initialItems, this.board.w, this.board.h, this.win, 11, vertical ? 28 : 22);
     this.m = metrics(font);
     for (const row of this.blocks) for (const b of row) b.setMetrics(this.m);
     this.app.stage.hitArea = this.app.screen;
@@ -286,11 +287,11 @@ export class GameScene {
 
   private relayout(snap = false) {
     this.rebuildFlat();
-    const r = flow(this.items(this.blocks), this.board.w, this.opts.window, this.m);
+    const r = flow(this.items(this.blocks), this.board.w, this.win, this.m);
     this.flowR = r;
     this.flat.forEach((f, k) => {
       f.block.spring.set(this.board.x + r.xs[k], this.board.y + r.ys[k], snap);
-      f.block.setOverflow(k >= this.opts.window);
+      f.block.setOverflow(k >= this.win);
     });
     this.drawChamber();
   }
@@ -307,6 +308,11 @@ export class GameScene {
     });
   }
 
+  /** Janela efetiva: sem janela, tudo cabe. */
+  private get win() {
+    return this.opts.window ?? Infinity;
+  }
+
   private get laserLineY() {
     const r = this.flowR!;
     return this.board.y + r.laserY - this.m.gapY / 2;
@@ -321,11 +327,12 @@ export class GameScene {
     const ly = this.laserLineY;
     g.roundRect(x - 12, top, w + 24, ly - top, 12).fill({ color: C.panel, alpha: 0.55 }).stroke({ width: 1, color: C.frame });
     const N = this.flat.length;
-    if (N > this.opts.window) {
+    if (N > this.win) {
       const bottom = y + r.height + 12;
       g.rect(x - 12, ly, w + 24, bottom - ly).fill({ color: C.laser, alpha: 0.05 });
     }
-    const fits = N <= this.opts.window;
+    const fits = N <= this.win;
+    this.limitLabel.visible = this.opts.window !== null;
     this.limitLabel.text = `${this.opts.labels.limit} ${this.opts.window}`;
     this.limitLabel.tint = fits ? C.laserOk : C.laser;
     this.limitLabel.anchor.set(1, 1);
@@ -740,7 +747,7 @@ export class GameScene {
       for (let i = 0; i < row.length; i++) {
         const idx = occKeys.get(`${ci}:${i}`);
         if (idx !== undefined) {
-          const nb = this.newBlock(merged);
+          const nb = this.newBlock(merged, out.at(-1)?.token);
           nb.spring.set(mids[idx].x - nb.w / 2, mids[idx].y - nb.h / 2, true);
           nb.position.set(mids[idx].x, mids[idx].y);
           created.push(nb);
@@ -767,7 +774,8 @@ export class GameScene {
     const colors = weak ? [C.muted, 0x94a3b8] : [C.gold, 0x67e8f9, 0xffffff, 0xc4b5fd];
     for (const mid of mids) this.particles.burst(mid.x, mid.y, reduced ? 3 : weak ? 5 : 8 + power, colors, weak ? 0.5 : power / 3);
     if (!reduced) {
-      for (const nb of created) this.tweens.add(280, (k) => nb.scale.set(1.35 - 0.35 * k), { ease: ease.outBack });
+      // A próxima fusão pode destruir o bloco antes do fim do pulo (fusões rápidas, BPE até o fim).
+      for (const nb of created) this.tweens.add(280, (k) => !nb.destroyed && nb.scale.set(1.35 - 0.35 * k), { ease: ease.outBack });
       if (!weak) this.shake(Math.min(2 + n * 1.3, 15), 0.22 + power * 0.02);
     }
     this.comboText(mids[0], weak ? `+${n}` : `${this.opts.labels.crunch} ×${n}`, weak, n);
@@ -775,7 +783,7 @@ export class GameScene {
       this.opts.sfx.crush(1);
       this.opts.sfx.weak();
     } else this.opts.sfx.crush(n);
-    const display = displayToken(merged, this.opts.rules.byteLevel).text;
+    const display = displayToken(merged, this.opts.rules).text;
     this.tube.add(this.vocab.get(merged) ?? id, merged, display);
     this.opts.sfx.chip();
     this.ev.onTerm({ code: 'merged', token: display, id: this.vocab.get(merged) ?? id, n, weak });
@@ -823,9 +831,9 @@ export class GameScene {
     this.ev.onChange({
       N,
       used: this.log.length,
-      fits: N <= this.opts.window,
+      fits: N <= this.win,
       log: [...this.log],
-      longest: longest ? displayToken(longest, this.opts.rules.byteLevel).text : '',
+      longest: longest ? displayToken(longest, this.opts.rules).text : '',
     });
   }
 
@@ -869,10 +877,20 @@ export class GameScene {
     this.emitChange();
   }
 
-  /** Para testes automatizados: funde o par mais frequente (o que o BPE faria). */
-  async crushBest() {
+  /**
+   * Funde o par mais frequente (o que o BPE faria), se ele aparece pelo menos `minCount` vezes.
+   * Usado pelo Laboratório e pelos testes automatizados. Diz se houve fusão.
+   */
+  /** Quantas vezes aparece o par mais frequente agora (0 se não há par). */
+  bestPairCount(): number {
+    return bestPair(this.chunks)?.count ?? 0;
+  }
+
+  async crushBest(minCount = 1): Promise<boolean> {
     const best = bestPair(this.chunks);
-    if (best && !this.busy && !this.finished && this.log.length < this.opts.slots) await this.crush(best.a, best.b);
+    if (!best || best.count < minCount || this.busy || this.finished || this.log.length >= this.opts.slots) return false;
+    await this.crush(best.a, best.b);
+    return true;
   }
 
   getLog(): Pair[] {
@@ -956,8 +974,8 @@ export class GameScene {
   private drawLaser() {
     const g = this.laserG;
     g.clear();
-    if (!this.flowR) return;
-    const fits = this.flat.length <= this.opts.window;
+    if (!this.flowR || this.opts.window === null) return;
+    const fits = this.flat.length <= this.win;
     const color = fits ? C.laserOk : C.laser;
     const y = this.laserLineY;
     const x0 = this.board.x - 12;

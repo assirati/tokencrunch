@@ -44,15 +44,66 @@ describe('pré-tokenização', () => {
   it('byte-level: ç vira dois blocos, a abertura ◌ e a letra; juntos formam ç', () => {
     const [chunk] = pretokenize('ç', { locks: false, byteLevel: true });
     expect(chunk).toHaveLength(2);
-    expect(displayToken(chunk[0], true)).toEqual({ text: '◌', rawBytes: true });
-    expect(displayToken(chunk[1], true)).toEqual({ text: 'ç', rawBytes: true });
-    expect(displayToken(chunk[0] + chunk[1], true)).toEqual({ text: 'ç', rawBytes: false });
+    expect(displayToken(chunk[0], BYTES)).toEqual({ text: '◌', rawBytes: true });
+    expect(displayToken(chunk[1], BYTES)).toEqual({ text: 'ç', rawBytes: true });
+    expect(displayToken(chunk[0] + chunk[1], BYTES)).toEqual({ text: 'ç', rawBytes: false });
   });
 
   it('byte-level: a abertura é a mesma para ã, é e õ', () => {
     const first = ['ã', 'é', 'õ'].map((ch) => pretokenize(ch, { locks: false, byteLevel: true })[0][0]);
     expect(new Set(first).size).toBe(1);
-    expect(displayToken(pretokenize('ã', { locks: false, byteLevel: true })[0][1], true).text).toBe('ã');
+    expect(displayToken(pretokenize('ã', { locks: false, byteLevel: true })[0][1], BYTES).text).toBe('ã');
+  });
+
+  it('exibição generic: emoji vira ◌ • • • e só se mostra inteiro com os 4 bytes', () => {
+    const GENERIC = { locks: true, byteLevel: true, byteDisplay: 'generic' } as const;
+    const [chunk] = pretokenize('🍕', GENERIC);
+    expect(chunk).toHaveLength(4);
+    expect(chunk.map((t) => displayToken(t, GENERIC).text)).toEqual(['◌', '•', '•', '•']);
+    expect(displayToken(chunk[0] + chunk[1], GENERIC)).toEqual({ text: '◌•', rawBytes: true });
+    expect(displayToken(chunk[1] + chunk[2] + chunk[3], GENERIC)).toEqual({ text: '•••', rawBytes: true });
+    expect(displayToken(chunk.join(''), GENERIC)).toEqual({ text: '🍕', rawBytes: false });
+    // japonês: 3 bytes por letra
+    expect(pretokenize('あ', GENERIC)[0]).toHaveLength(3);
+    // a exibição latin continua igual para o ç
+    expect(displayToken(pretokenize('ç', GENERIC)[0][1], GENERIC).text).toBe('•');
+    expect(displayToken(pretokenize('ç', BYTES)[0][1], BYTES).text).toBe('ç');
+  });
+
+  it('caracteres invisíveis sozinhos aparecem como marca, e o emoji composto inteiro aparece normal', () => {
+    const GENERIC = { locks: true, byteLevel: true, byteDisplay: 'generic' } as const;
+    const zwj = encodeBytes('\u200d').join('');
+    const vs16 = encodeBytes('\ufe0f').join('');
+    expect(displayToken(zwj, GENERIC).text).toBe('+');
+    expect(displayToken(vs16, GENERIC).text).toBe('◇');
+    expect(displayToken(encodeBytes('❤\ufe0f').join(''), GENERIC).text).toBe('❤\ufe0f');
+    // o ZWJ junto com pedaços do emoji seguinte continua visível
+    const family = encodeBytes('\u200d👩');
+    expect(displayToken(family.slice(0, 6).join(''), GENERIC).text).toBe('+◌••');
+  });
+
+  it('com o token anterior, o 2º byte de um acento mostra a letra também na exibição generic', () => {
+    const GENERIC = { locks: true, byteLevel: true, byteDisplay: 'generic' } as const;
+    const [ate] = pretokenize('Até', GENERIC);
+    expect(ate).toHaveLength(4);
+    expect(displayToken(ate[3], GENERIC, ate[2])).toEqual({ text: 'é', rawBytes: true });
+    // o anterior pode já ter sido fundido: só o último byte dele importa
+    expect(displayToken(ate[3], GENERIC, ate[1] + ate[2]).text).toBe('é');
+    expect(displayToken(ate[3] + '!', GENERIC, ate[2]).text).toBe('é!');
+    // em letras de 3 e 4 bytes os bytes do meio seguem como •
+    const [pizza] = pretokenize('🍕', GENERIC);
+    expect(displayToken(pizza[1], GENERIC, pizza[0]).text).toBe('•');
+    expect(displayToken(pizza[2], GENERIC, pizza[1]).text).toBe('•');
+    // na exibição latin o resultado é o mesmo de antes
+    expect(displayToken(ate[3], BYTES, ate[2]).text).toBe('é');
+  });
+
+  it('dígitos em grupos de até 3, da esquerda para a direita, e o espaço da frente fica sozinho', () => {
+    const DIGITS = { locks: true, byteLevel: false, digits: 3 } as const;
+    expect(pretokenize('ano 2024', DIGITS).map((c) => c.join(''))).toEqual(['ano', '▁', '202', '4']);
+    expect(pretokenize('1234567', DIGITS).map((c) => c.join(''))).toEqual(['123', '456', '7']);
+    // sem a regra, o número inteiro é um pedaço só e leva o espaço junto
+    expect(pretokenize('ano 2024', LOCKS).map((c) => c.join(''))).toEqual(['ano', '▁2024']);
   });
 
   it('normaliza acentos decompostos (NFD) antes de contar bytes', () => {

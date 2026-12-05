@@ -1,0 +1,449 @@
+{
+  "meta": {
+    "title": "TokenCrunch",
+    "description": "An educational game about how language models like ChatGPT and Claude represent text. Merge pairs of letters until the text fits in the context window."
+  },
+  "common": {
+    "back": "Back",
+    "map": "Map",
+    "play": "Play",
+    "continue": "Continue",
+    "skip": "Skip",
+    "close": "Close",
+    "level": "Level {n}",
+    "act": "Act {n}",
+    "cancel": "Cancel",
+    "help": "How to play",
+    "language": "Language",
+    "notFound": "404 · UNKNOWN TOKEN"
+  },
+  "settings": {
+    "sound": "Sound",
+    "motion": "Animations",
+    "on": "on",
+    "off": "off",
+    "full": "full",
+    "reduced": "reduced"
+  },
+  "home": {
+    "tagline": "Play and learn how language models (like ChatGPT and Claude) represent text. Merge pairs, shrink the text, make it fit in the window.",
+    "play": "Play",
+    "continue": "Continue · Level {n}",
+    "map": "Level map",
+    "footer": "16 levels · about 40 minutes · free, no sign-up · progress is saved in this browser",
+    "restart": "Start over",
+    "lab": "Lab"
+  },
+  "map": {
+    "title": "Level map",
+    "acts": {
+      "1": "The algorithm",
+      "2": "Tongue twisters",
+      "3": "The age of LLMs",
+      "4": "Beyond letters"
+    },
+    "locked": "Locked",
+    "lockedHint": "Finish the previous level",
+    "best": "records",
+    "archive": "Knowledge cards",
+    "archiveEmpty": "Cards show up here as you move through the game.",
+    "complete": "You finished all {n} levels. Go for 3 stars on every level or beat your records on other texts.",
+    "lab": "Lab: test your own text"
+  },
+  "lab": {
+    "title": "Lab",
+    "lead": "Type any text and see how it turns into tokens. Merge the pairs by hand or let BPE choose.",
+    "play": "Play",
+    "inputLabel": "Text to split into tokens",
+    "placeholder": "Your name or any sentence",
+    "load": "Split into tokens",
+    "examples": "Try:",
+    "exampleTexts": [
+      "the cat sat on the mat",
+      "antidisestablishmentarianism",
+      "strawberry",
+      "🍕🍕🍕",
+      "2024 + 2025"
+    ],
+    "tooLong": "Text too long for the board. Emoji and letters from other alphabets take more blocks.",
+    "empty": "Type a text above and press Split into tokens. Each letter becomes a block, and you merge the pairs that repeat.",
+    "rules": "Act IV rules: locks between words, accented letters and emoji as bytes, numbers in groups of up to 3 digits.",
+    "chars": "<b>{n}</b> {n, plural, one {character} other {characters}}",
+    "bytes": "<b>{n}</b> {n, plural, one {byte} other {bytes}}",
+    "tokens": "<b>{n}</b> {n, plural, one {token} other {tokens}}",
+    "merges": "<b>{n}</b> {n, plural, one {merge} other {merges}}",
+    "next": "Next BPE merge",
+    "auto": "Run BPE to the end",
+    "stop": "Stop",
+    "ids": "Show the IDs",
+    "ready": "READY · MERGE A PAIR OR ASK BPE",
+    "noPair": "NO PAIR APPEARS TWICE · BPE STOPPED",
+    "idsShown": "THESE ARE THE NUMBERS THE MODEL RECEIVES",
+    "board": "Board: {n} tokens. Use the arrow keys to pick a pair and Enter to merge."
+  },
+  "levels": {
+    "1": "Merge pairs of letters until the text fits in the window.",
+    "2": "Look for endings that repeat.",
+    "3": "NEW: LOCKS. Merges don't cross words.",
+    "4": "ACT I CHALLENGE. Longer text, tighter window.",
+    "5": "The count is gone. Trust the glow.",
+    "6": "NEW: CAPITAL LETTERS COUNT.",
+    "7": "Few slots. Choose well.",
+    "8": "ACT II CHALLENGE. Long tongue twisters.",
+    "9": "A WORD THAT FOOLED AI MODELS.",
+    "10": "NEW: BYTES. Accented letters take two blocks: ◌ and the letter.",
+    "11": "NEW: CORPUS. Several texts, one vocabulary.",
+    "12": "ACT III CHALLENGE. Long text, tight window.",
+    "13": "FROZEN ENGLISH VOCABULARY. Text in Portuguese.",
+    "14": "NEW: NUMBERS. Each number is cut into groups of up to 3 digits, and the space before it stays on its own.",
+    "15": "NEW: EMOJI. Most emoji take 4 blocks (◌ and three •). A Japanese character takes 3.",
+    "16": "FINAL CHALLENGE. Locks, bytes, numbers and emoji together."
+  },
+  "intro": {
+    "start": "Start",
+    "loading": "LOADING PROMPT…",
+    "controlsMouse": "Hover between two blocks to light up the Lens · click, or drag one onto the other, to merge",
+    "controlsTouch": "Tap a block to light up the Lens · drag it onto its neighbor to merge",
+    "controlsKeys": "Keyboard: arrows move the Lens · Enter merges · H asks for help",
+    "locked": "This level is still locked.",
+    "error": "Couldn't load the level.",
+    "missionTitle": "MISSION",
+    "mission": "A language model (like ChatGPT, Claude and others) can only read a limited number of pieces of text at a time. That limit is the context window. Your job is to merge repeated pairs until the text fits in it.",
+    "proofNote": "At the end of the level, a Surprise Prompt tests your vocabulary on a new text. The hint is at the top of the screen."
+  },
+  "hud": {
+    "tokens": "TOKENS",
+    "window": "WINDOW",
+    "cost": "GPU COST",
+    "vocab": "VOCABULARY",
+    "slots": "{used}/{total} SLOTS",
+    "send": "Send to the model",
+    "restart": "Restart",
+    "pulse": "Heat Pulse",
+    "board": "Board: {n} tokens, window of {w}. Use the arrow keys to pick a pair and Enter to merge.",
+    "limit": "LIMIT",
+    "truncated": "CUT OFF ▼",
+    "tube": "VOCABULARY",
+    "tubeFrozen": "EN ×{n}",
+    "crunch": "CRUNCH",
+    "proof": "SURPRISE PROMPT"
+  },
+  "term": {
+    "ready": "READY · PICK A PAIR",
+    "tutorial": "FOLLOW THE GOLDEN ARROW",
+    "pair": "PAIR [{a}] + [{b}] · ×{n}",
+    "pairNone": "PAIR [{a}] + [{b}] · NOT IN THE TEXT",
+    "pairLocked": "LOCKED PAIR · WORD BOUNDARY",
+    "merged": "MERGE #{id} [{token}] · ×{n}",
+    "weak": "WEAK MERGE · ×{n}",
+    "overflow": "WINDOW EXCEEDED +{n}",
+    "fits": "FITS IN THE WINDOW · READY TO SEND",
+    "noSlots": "VOCABULARY FULL",
+    "pulseReady": "HEAT PULSE READY",
+    "pulse": "HEAT PULSE · BLUE COLD, RED HOT",
+    "sending": "SENDING TO THE MODEL…",
+    "offline": "OFFLINE · TRYING AGAIN ({n})",
+    "rejected": "RESULT REJECTED BY THE SERVER",
+    "frozen": "FROZEN EN VOCABULARY · {n} RULES",
+    "followGuide": "FOLLOW THE GOLDEN ARROW"
+  },
+  "results": {
+    "fit": "FITS",
+    "fitMiss": "DIDN'T FIT",
+    "compact": "COMPACT",
+    "proof": "SURPRISE PROMPT",
+    "perfect": "PERFECT",
+    "tokens": "{n} tokens · window {w} · best known {b}",
+    "time": "TIME",
+    "record": "RECORD ON THIS TEXT",
+    "newRecord": "NEW RECORD",
+    "noRecord": "no record yet",
+    "proofTitle": "SURPRISE PROMPT",
+    "proofIntro": "A new text arrived and was split with the vocabulary you built.",
+    "proofResult": "{p} tokens · goal {ref}",
+    "proofSkip": "Tap to skip",
+    "strawberryQ": "> how many r's are in \"strawberry\"?",
+    "strawberryA": "MODEL: {n}",
+    "strawberrySees": "The model receives: {ids}",
+    "strawberryOpen": "Tap the tokens to open them",
+    "strawberryWrong": "Wrong. There are {n}, but some r's were hidden inside the tokens.",
+    "strawberryRight": "Right. The r's were in separate tokens, so the model could count them.",
+    "compareTitle": "SAME IDEA, SAME VOCABULARY",
+    "comparePt": "Portuguese",
+    "compareEn": "English",
+    "next": "Next level",
+    "card": "Continue",
+    "retry": "Try again",
+    "other": "Another text",
+    "map": "Map",
+    "finish": "Finish",
+    "failHint": "The text didn't fit in the window. On your next try, the Heat Pulse is ready from the start.",
+    "level": "LEVEL {n}",
+    "statTokens": "tokens",
+    "statWindow": "window",
+    "statBest": "best known"
+  },
+  "cards": {
+    "kicker": "NEW CARD",
+    "token": {
+      "title": "Token",
+      "body": "What you just made is called a token: a piece of text the model treats as a single unit. {example} Before it answers anything, a language model runs the text through a tokenizer, which does what you did and merges the pieces that show up a lot. Each token takes up a place in the context window, which is the amount of text the model can take into account at once. With fewer tokens, more text fits in the window."
+    },
+    "gage": {
+      "title": "1994: a compression algorithm",
+      "body": "The method you're using is called BPE (Byte Pair Encoding). Philip Gage published it in 1994 in a programming magazine as a way to compress files. The idea was to find the most frequent pair of bytes, replace it with a new symbol and repeat. He wasn't thinking about artificial intelligence. Years later, researchers saw that the same idea could split words into useful pieces. {example} Merges like this happen because word endings repeat, and the algorithm finds these pieces without knowing any grammar."
+    },
+    "pretok": {
+      "title": "Locks: pre-tokenization",
+      "body": "In the previous level, some merges swallowed the space and glued the end of one word to the start of the next. Real tokenizers avoid this with an earlier step called pre-tokenization. A rule (a regular expression) cuts the text into words, numbers and punctuation, and merges only happen inside each piece. The space sticks to the start of the next word, which is why you see tokens like [▁cat] and never [cat▁]. GPT-2 already used a rule like this in 2019."
+    },
+    "sennrich": {
+      "title": "Rare words and capital letters",
+      "body": "In 2016, Rico Sennrich, Barry Haddow and Alexandra Birch used BPE for machine translation. No vocabulary has every word, and names, new words and rare words were left out. With BPE, an unknown word is built from known pieces. This level showed another detail: the same word with and without a capital letter became two different tokens. To the tokenizer, a capital letter is a different letter. The model is the one that learns the two forms are related, by seeing many examples."
+    },
+    "cost": {
+      "title": "Every token costs",
+      "body": "Every token goes through the whole model. More tokens mean more math on the GPU, more time and more energy, and AI services charge per token. The part of the model that relates each token to the ones before it (attention) has work that grows faster than the number of tokens. The context window also has a limit, and whatever goes past it is cut off and the model doesn't see it. A good vocabulary keeps texts short, including texts it has never seen, like the Surprise Prompt."
+    },
+    "strawberry": {
+      "title": "The strawberry case",
+      "body": "In 2024, many people asked language models how many r's are in \"strawberry\", and several answered 2. This happens because the model receives numbers (the token IDs) instead of letters. If the word arrives as two or three tokens, counting the letters inside means the model must have learned how each token is spelled. Current models usually get it right, because they learned to spell or they write the word out letter by letter before counting. Try long, rare words to see if the error comes back."
+    },
+    "gpt2": {
+      "title": "Bytes and GPT-2",
+      "body": "In 2019, GPT-2 started applying BPE to bytes. The vocabulary starts with the 256 possible values of a byte, and with them you can represent any text, in any language, emoji included. The cost is that accented letters take more than one byte: é, ñ and ç take two each. In the game, the ◌ block is the first byte and signals that a special letter is coming (it's the same for all of them). The second block tells you which letter it is. {example} GPT-2's vocabulary has 50,257 tokens and marks the space with Ġ (here we use ▁). Each ID points to a row in a table of vectors, called embeddings, and those vectors are what the neural network works with."
+    },
+    "frozen": {
+      "title": "Train once",
+      "body": "In this level you trained a vocabulary on a few texts, and it was tested on a text you had never seen. It didn't help much. Real tokenizers are trained only once, on huge amounts of books, websites and code, and then they're frozen. The whole model learns from those tokens, and changing the vocabulary would mean training everything again. So the vocabulary has to work for texts that don't even exist yet. Trained on a few texts, like yours, it stays stuck to them."
+    },
+    "bias": {
+      "title": "Who pays for more tokens",
+      "body": "In the boss, a vocabulary trained on English tried to read Portuguese and broke it into small pieces. The same idea cost {pt} tokens in Portuguese and {en} in English. The same thing happens in the real world. Most tokenizers are trained on far more English text than anything else, so English comes out cheap and other languages are split into more pieces. In 2023, Aleksandar Petrov and colleagues measured this and found that the same sentence, translated, can cost up to 15 times more tokens in some languages. More tokens mean paying more, waiting longer and fitting less text in the window."
+    },
+    "order": {
+      "title": "The order of merges",
+      "body": "Your vocabulary is a list of rules, in the order you created each merge. To split a new text, like the Surprise Prompt, the tokenizer starts from single letters and applies rule 1, then rule 2, then rule 3, all the way down the list. {example} A rule only works if its pieces already exist at that moment. So order matters, because a three-letter merge depends on a two-letter merge that came before it. Real tokenizers store this list. GPT-2's has 50,000 rules."
+    },
+    "glitch": {
+      "title": "Ghost tokens",
+      "body": "In 2023, Jessica Rumbelow and Matthew Watkins found strange tokens in the vocabulary of GPT-2 and GPT-3. One of them was [▁SolidGoldMagikarp], the name of a Reddit user. When someone asked ChatGPT to repeat that word, it answered with something else, like \"distribute\". The most accepted explanation is that the name showed up a lot in the texts used to build the vocabulary and became a single token, but almost never showed up in the texts used to train the model. The model received an ID it had almost never seen and didn't know what to do with it."
+    },
+    "vocabsize": {
+      "title": "Real vocabularies",
+      "body": "In this level you had 10 slots. GPT-2's vocabulary, from 2019, has about 50,000 tokens. GPT-4's, from 2023, has about 100,000, and GPT-4o's, from 2024, about 200,000. With more tokens, whole words become a single token and texts get shorter, especially in languages other than English. The price is that each token needs a row in the embedding table, and the model gets bigger. The people who build a model pick the vocabulary size by weighing this trade-off."
+    },
+    "numbers": {
+      "title": "Numbers in pieces",
+      "body": "In this level each number was cut into groups of up to 3 digits, from left to right: 2024 becomes [202] and [4]. GPT-4's tokenizer does this. Llama 1 and Llama 2 split every digit, and GPT-2 merged digits the way they showed up in its training texts, so a common year could become a single token and a random number became uneven pieces. These pieces don't line up with ones, tens and hundreds. This helps explain why language models have gotten simple math wrong, like adding two large numbers."
+    },
+    "emoji": {
+      "title": "One emoji, four bytes",
+      "body": "In UTF-8, the most common way to store text, each character takes 1 to 4 bytes. Letters without accents take 1, accented letters take 2, Japanese characters take 3 and most emoji take 4. Some emoji are several emoji glued together by an invisible character, like the families, and go past 20 bytes. {example} A tokenizer trained on lots of emoji learns to merge those bytes. If it saw only a few, each emoji becomes several tokens. The same goes for languages with other alphabets that showed up little in training, and text in them costs more."
+    },
+    "after": {
+      "title": "After the tokens",
+      "body": "You just did the first step of a language model. After it, each ID becomes a vector (the embedding), and the neural network relates each token to the ones before it to work out which token should come next. The model picks one, adds it to the text and repeats, one token at a time. That's why answers show up bit by bit on the screen. Everything the model reads and writes goes through a vocabulary built by a tokenizer like yours. In the Lab you can test your own text."
+    },
+    "example": "You made the token [{token}].",
+    "exampleBytes": "Your merge [{token}] joined bytes.",
+    "wait": "Continue in {n} seconds"
+  },
+  "classroom": {
+    "title": "TokenCrunch in the classroom",
+    "lead": "A 16-level game, about 40 minutes long, in which students run by hand the algorithm that language models use to turn text into numbers. It works on phones and computers, with no sign-up.",
+    "objectivesTitle": "What students learn by playing",
+    "objectives": [
+      "Language models read text as tokens, which are turned into numbers (IDs).",
+      "BPE builds the vocabulary by merging the most frequent pair of symbols, over and over.",
+      "The context window has a limit, and every token has a computing cost.",
+      "A tokenizer is trained once and then frozen, so its vocabulary has to work for new texts.",
+      "Why models have gotten letter counts wrong (\"strawberry\").",
+      "Tokenization is uneven across languages. In the real world, English usually costs fewer tokens than other languages.",
+      "Numbers and emoji also become tokens. The way they are cut helps explain math mistakes and the higher cost of other alphabets.",
+      "The vocabulary and the model are trained in separate steps, and this can create tokens the model doesn't know how to use."
+    ],
+    "howTitle": "How to use it",
+    "how": [
+      "Time: about 40 minutes for all 16 levels. It fits in a 50-minute class with a discussion at the end, or in two classes, with Acts I and II in the first and Acts III and IV in the second.",
+      "The cards between levels take a few seconds to read, and students can read them again later on the map.",
+      "Phone or computer with an up-to-date browser. There is no sign-up: progress is saved in the student's browser.",
+      "Suggestion: let the class play Act I with no explanation at all, and only then talk about what a token is.",
+      "Each random text has its own title. Students who got the same title can compare their times.",
+      "The game works with a keyboard (arrow keys and Enter) and with screen readers."
+    ],
+    "labTitle": "Lab",
+    "lab": "In the Lab, students type any text, up to 120 characters, and see how many blocks it starts with. They can merge by hand or ask BPE for the next merge, and at the end they see the IDs the model receives. An opening activity: each student types their own name and writes down how many blocks it takes before any merge. Names with accents or letters from other alphabets take more. The Lab has no stars and saves nothing.",
+    "labOpen": "Open the Lab",
+    "mapTitle": "Concept by level",
+    "map": [
+      "Level 1: tokens and the context window",
+      "Level 2: BPE as compression (Gage, 1994) and suffixes that generalize",
+      "Level 3: pre-tokenization (word boundaries)",
+      "Level 4: Act I challenge and the order of merges",
+      "Level 5: pair frequency without an explicit count",
+      "Level 6: rare words (Sennrich et al., 2016) and capital letters",
+      "Level 7: computing cost and a limited vocabulary",
+      "Level 8: Act II challenge and ghost tokens (Rumbelow and Watkins, 2023)",
+      "Level 9: character blindness (\"strawberry\")",
+      "Level 10: byte-level BPE (GPT-2, 2019), IDs and embeddings",
+      "Level 11: training on a corpus and generalization",
+      "Level 12: Act III challenge and the size of real vocabularies",
+      "Level 13: frozen vocabulary and language bias (Petrov et al., 2023)",
+      "Level 14: numbers in groups of digits and math mistakes",
+      "Level 15: UTF-8, emoji and other alphabets",
+      "Level 16: final challenge and what happens after tokenization"
+    ],
+    "questionsTitle": "Discussion questions",
+    "acts": [
+      {
+        "title": "After Act I",
+        "questions": [
+          "Why does the game only let you merge pairs, and not whole words at once?",
+          "Which merges showed up in your texts? Do they look like parts of words you know (roots, endings)?",
+          "What changed when the locks showed up in level 3?"
+        ]
+      },
+      {
+        "title": "After Act II",
+        "questions": [
+          "Why did \"Will\" and \"will\" become different tokens? Is that a problem for the model?",
+          "If every token costs money and energy, who gains from a vocabulary that keeps texts short?",
+          "Why would a model that only sees IDs have trouble counting letters?"
+        ]
+      },
+      {
+        "title": "After Act III",
+        "questions": [
+          "Why did the vocabulary trained on a few texts help so little with the Surprise Prompt?",
+          "In the boss, Portuguese was expensive. In the real world, which languages end up expensive? Who is harmed by that?",
+          "How would you design a tokenizer that is fairer across languages?"
+        ]
+      },
+      {
+        "title": "After Act IV",
+        "questions": [
+          "Why could a model that receives 2024 as [202] and [4] get a sum wrong?",
+          "Does a message full of emoji cost more or fewer tokens than the same message written in words? Why?",
+          "If you built a tokenizer for your school, which texts would you use to train it?"
+        ]
+      }
+    ],
+    "unpluggedTitle": "If you already use CS Unplugged",
+    "unplugged": "The CS Unplugged text compression activity replaces repeated pieces of text with pointers to earlier pieces. BPE starts from the same idea (repetition is information you can save), and it keeps the result in a vocabulary: each merged pair becomes a new entry that works for any future text. That vocabulary is what makes BPE a tokenizer.",
+    "curriculumTitle": "Curriculum alignment",
+    "international": "International frameworks",
+    "internationalItems": [
+      "UNESCO, AI Competency Framework for Students (2024): the \"AI techniques and applications\" and \"Ethics of AI\" dimensions, at the \"Understand\" level.",
+      "AILit, the AI literacy framework for primary and secondary education from the European Commission and the OECD: understanding how AI systems work and judging their limits."
+    ],
+    "local": "United States",
+    "localItems": [
+      "AI4K12, Five Big Ideas in AI: Big Idea 2, Representation & Reasoning (text turned into symbols and numbers), and Big Idea 5, Societal Impact (cost and unfairness between languages).",
+      "2026 CSTA PK-12 Computer Science Standards, HS-ALG-PS-03 (evaluate algorithms for efficiency and correctness): students run BPE, a greedy algorithm, and compare their token count with the best known result.",
+      "HS-ALG-ML-07 (evaluate training data, including how representative it is): a tokenizer trained on a few texts, or mostly on one language, works poorly on other texts.",
+      "HS-ALG-IM-10 (evaluate the potential biases of data-driven algorithms): the same idea costs more tokens in some languages.",
+      "HS-DAT-IM-27 (implications of large-scale data processing in AI applications): every token costs computing time and energy.",
+      "CSTA K-12 Computer Science Standards (2017), still the basis of many state standards, 3A-DA-09 (translate between bit representations of characters and numbers): bytes and UTF-8 in Acts III and IV."
+    ],
+    "sourcesTitle": "Texts used in the game",
+    "sources": "Traditional English tongue twisters and sayings (oral tradition), Betty Botter by Carolyn Wells (1899), public domain lines by William Shakespeare, Charles Dickens, Jane Austen, Edgar Allan Poe, Emily Dickinson, William Wordsworth and William Blake, Brazilian folk tongue twisters in the boss, and original TokenCrunch texts. The boss's frozen vocabulary was trained on five public domain books from Project Gutenberg: Pride and Prejudice (Jane Austen), A Tale of Two Cities (Charles Dickens), Alice's Adventures in Wonderland (Lewis Carroll), The Adventures of Sherlock Holmes (Arthur Conan Doyle) and Frankenstein (Mary Shelley).",
+    "play": "Open the game",
+    "citeTitle": "How to cite",
+    "citeApa": "APA: {author} ({year}). TokenCrunch: A game about tokenization in language models [Educational game]. {url}"
+  },
+  "restart": {
+    "title": "Start over?",
+    "body": "This erases your stars, your records and the cards you've seen in this browser. Progress isn't stored on any server, so this can't be undone.",
+    "confirm": "Erase and start over"
+  },
+  "credits": {
+    "createdBy": "Created by <link>{name}</link>",
+    "classroom": "Want to use it in class?",
+    "about": "About",
+    "license": "{license} license",
+    "privacy": "We don't collect personal data: your progress stays in your browser.",
+    "ai": "Developed with the help of generative AI."
+  },
+  "tour": {
+    "next": "Next",
+    "done": "Got it",
+    "skip": "Skip tour",
+    "inGame": "In the game",
+    "inLife": "In real life",
+    "board": {
+      "title": "Tokens",
+      "game": "This is the prompt, split into letters. Each block is a token.",
+      "real": "Language models also read text as tokens."
+    },
+    "term": {
+      "title": "Messages",
+      "game": "This is where the system talks to you. It tells you when a pair is locked, when a merge was weak and when the text already fits in the window. It also shows how many times the pair under the Lens appears in the text."
+    },
+    "guide": {
+      "title": "Your turn",
+      "gameMouse": "Click the pair the golden arrow points to.",
+      "gameTouch": "Drag one of the blocks the golden arrow points to onto the other.",
+      "real": "Merging the most repeated pair is what a tokenizer does."
+    },
+    "window": {
+      "title": "Context window",
+      "game": "Only what sits above the laser line fits in the window. The rest is cut off.",
+      "real": "It's the number of tokens the model can take into account at once. Anything past it is cut off, and the model doesn't see it."
+    },
+    "cost": {
+      "title": "Tokens and GPU cost",
+      "game": "The bar shows how many tokens are left. The white mark is the window limit.",
+      "real": "Every token goes through the whole neural network. More tokens mean more time, more energy and more money, and AI services charge per token."
+    },
+    "slots": {
+      "title": "Vocabulary slots",
+      "game": "Each merge becomes a new vocabulary entry and uses up a slot. In this level you have {n}.",
+      "real": "This is the size of the tokenizer's vocabulary. GPT-2's has 50,257 tokens. Bigger vocabularies make texts shorter, but the model gets bigger."
+    },
+    "pulse": {
+      "title": "Heat Pulse",
+      "game": "If you get stuck, use the Pulse. For 3 seconds it colors the most repeated pairs: blue is rare, red is common."
+    },
+    "saved": "You saved {n} tokens.",
+    "proof": {
+      "title": "Surprise Prompt",
+      "game": "At the end of the level, a new text is split with the vocabulary you built. The hint tells you what kind of text is coming. Merges that also work on that text earn the star.",
+      "real": "A tokenizer is trained once and then used on texts it has never seen."
+    }
+  },
+  "about": {
+    "title": "About TokenCrunch",
+    "whyTitle": "Why I made this game",
+    "why": [
+      "My students use AI assistants every day, almost always without knowing what happens between the question and the answer. I wanted them to look inside, starting with the first step, which is turning text into numbers.",
+      "Tokenization looks like a technical detail, but it explains things students have already noticed without knowing why. For example, why a model gets letter counts wrong, why a conversation has a length limit, why using AI costs money and energy and why some languages cost more than others.",
+      "I chose to make a game because the algorithm is simple enough to run by hand. In TokenCrunch, students do BPE one merge at a time and only then learn the name of what they did.",
+      "The game is open and free so other teachers can use, adapt and improve it, as happens with the CS Unplugged activities."
+    ],
+    "howTitle": "How it was made",
+    "how": [
+      "The game uses Next.js, Pixi.js and next-intl. The tokenization algorithm (BPE) runs the same way in the browser and on the server, which checks every move.",
+      "Developed with the help of generative AI (Claude, by Anthropic). The code and the first drafts of the texts were written in conversation with an AI assistant and reviewed by me. Since the game is about AI, I thought it was important to say so."
+    ],
+    "refsTitle": "References",
+    "refs": [
+      "Gage, P. (1994, February). A new algorithm for data compression. The C Users Journal.",
+      "Sennrich, R., Haddow, B., & Birch, A. (2016). Neural machine translation of rare words with subword units. In Proceedings of ACL 2016.",
+      "Radford, A., et al. (2019). Language models are unsupervised multitask learners. OpenAI.",
+      "Petrov, A., et al. (2023). Language model tokenizers introduce unfairness between languages. In NeurIPS 2023.",
+      "Rumbelow, J., & Watkins, M. (2023, February). SolidGoldMagikarp (plus, prompt generation). LessWrong.",
+      "Touvron, H., et al. (2023). LLaMA: Open and efficient foundation language models. arXiv.",
+      "UNESCO. (2024). AI competency framework for students. UNESCO.",
+      "Bell, T., Witten, I. H., & Fellows, M. Computer Science Unplugged. csunplugged.org."
+    ],
+    "textsTitle": "Texts and data",
+    "fontsTitle": "Typography",
+    "fonts": "JetBrains Mono and Exo 2, both under the SIL Open Font License.",
+    "privacyTitle": "Privacy",
+    "privacy": "The game doesn't ask you to sign up, doesn't use tracking cookies and doesn't collect personal data. Your progress is stored only in your browser, and the server only checks your moves and sends back signed progress. To count visits, the site uses GoatCounter, which doesn't use cookies and doesn't identify visitors.",
+    "licenseTitle": "License",
+    "license": "TokenCrunch is released under the {license} license. You may copy, adapt and share it for non-commercial purposes, as long as you give credit and use the same license. Public domain texts stay in the public domain, and the libraries and fonts used keep their own licenses.",
+    "creditsTitle": "Credits"
+  }
+}

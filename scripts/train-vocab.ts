@@ -1,25 +1,44 @@
 /**
- * Treina o vocabulário BPE português congelado usado no boss (fase 10), com as mesmas
- * regras do Ato 3 (grampos + bytes). Lê scripts/corpus/*.txt (npm run corpus) e grava
- * src/server/content/pt-BR/vocab-pt.json com cada fusão como par de listas de bytes.
- * Uso: npm run train-vocab [-- quantidade]
+ * Treina o vocabulário BPE congelado usado no boss (fase 13), com as mesmas regras do Ato 3
+ * (grampos + bytes). Lê scripts/corpus/<idioma>/*.txt (npm run corpus -- <idioma>) e grava
+ * src/server/content/<idioma>/vocab-<língua>.json com cada fusão como par de listas de bytes.
+ * Uso: npm run train-vocab [-- idioma] [quantidade]      (padrão: pt-BR, 1500)
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pretokenize } from '../src/engine/pretokenize';
 import { symbolToByte } from '../src/engine/encoding';
 
-const MERGES = Number(process.argv[2] ?? 1500);
-const corpusDir = join(process.cwd(), 'scripts', 'corpus');
-const outFile = join(process.cwd(), 'src', 'server', 'content', 'pt-BR', 'vocab-pt.json');
+/**
+ * `straightQuotes`: troca aspas e apóstrofos curvos pelos retos, que é o que se digita (don't, não don’t).
+ * O pt-BR fica sem a troca para o vocabulário continuar idêntico ao que calibrou as fases.
+ */
+const TARGETS: Record<string, { file: string; source: string; straightQuotes?: boolean }> = {
+  'pt-BR': { file: 'vocab-pt.json', source: 'Machado de Assis (Project Gutenberg, domínio público)' },
+  'en-US': {
+    file: 'vocab-en.json',
+    source: 'Jane Austen, Charles Dickens, Lewis Carroll, Arthur Conan Doyle, Mary Shelley (Project Gutenberg, public domain)',
+    straightQuotes: true,
+  },
+};
+
+const args = process.argv.slice(2);
+const isCount = (a: string) => /^[0-9]+$/.test(a);
+const locale = args.find((a) => !isCount(a)) ?? 'pt-BR';
+const MERGES = Number(args.find(isCount) ?? 1500);
+const target = TARGETS[locale];
+if (!target) throw new Error(`Sem configuração para ${locale}. Idiomas: ${Object.keys(TARGETS).join(', ')}`);
+const corpusDir = join(process.cwd(), 'scripts', 'corpus', locale);
+const outFile = join(process.cwd(), 'src', 'server', 'content', locale, target.file);
 
 const files = readdirSync(corpusDir).filter((f) => f.endsWith('.txt'));
-if (!files.length) throw new Error('Corpus vazio: rode `npm run corpus` antes.');
+if (!files.length) throw new Error(`Corpus vazio: rode "npm run corpus -- ${locale}" antes.`);
 
 // 1. Frequência de cada pedaço pré-tokenizado ("▁palavra", ",", …).
 const freq = new Map<string, number>();
 for (const f of files) {
-  const text = readFileSync(join(corpusDir, f), 'utf8').replace(/\s+/g, ' ');
+  let text = readFileSync(join(corpusDir, f), 'utf8').replace(/\s+/g, ' ');
+  if (target.straightQuotes) text = text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
   for (const chunk of pretokenize(text, { locks: true, byteLevel: true })) {
     const key = chunk.join('');
     freq.set(key, (freq.get(key) ?? 0) + 1);
@@ -75,11 +94,7 @@ for (let m = 0; m < MERGES; m++) {
   if ((m + 1) % 250 === 0) console.log(`${m + 1} fusões…`);
 }
 
-writeFileSync(
-  outFile,
-  JSON.stringify({ source: 'Machado de Assis (Project Gutenberg, domínio público)', merges }) + '\n',
-  'utf8',
-);
+writeFileSync(outFile, JSON.stringify({ source: target.source, merges }) + '\n', 'utf8');
 const sample = merges
   .slice(0, 40)
   .map(([x, y]) => new TextDecoder().decode(new Uint8Array([...x, ...y])).replace(/ /g, '▁'))

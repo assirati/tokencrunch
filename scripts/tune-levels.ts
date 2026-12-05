@@ -47,7 +47,7 @@ for (const level of levels) {
       `  ${variant.title.padEnd(26)} ${String(chars).padStart(3)}ch  N0=${c.N0} guloso=${g} B=${c.B} W=${c.W} margem=${c.compactMargin}${proof}${cmp}`,
     );
     console.log(`    ${describeMerges(c)}`);
-    const issues = checkVariant(c);
+    const issues = checkVariant(c, locale);
     if (titles.has(variant.title)) issues.push('título repetido');
     titles.add(variant.title);
     for (const i of issues) console.log(`    ⚠ ${i}`);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { bestPair, greedyTrain, mergePair } from '@/engine/bpe';
 import type { Pair } from '@/engine/types';
-import { peekToken, type SavePayload } from '@/shared/api';
+import { ACTS, BOSS_LEVEL, peekToken, TOTAL_LEVELS, type SavePayload } from '@/shared/api';
+import { isUnlocked, migrateStars, nextLevel, V1_TO_V2 } from '@/shared/save';
 import { CONTENT } from './content';
 import { checkVariant } from './content/checks';
 import { sign, verify } from './crypto';
@@ -20,6 +21,9 @@ function saveWith(stars: number[]): string {
   return sign({ ...emptySave(L), stars });
 }
 
+/** Save com 1 estrela nas `n` primeiras fases. */
+const upTo = (n: number) => saveWith(Array.from({ length: TOTAL_LEVELS }, (_, i) => (i < n ? 1 : 0)));
+
 describe('assinatura HMAC', () => {
   it('aceita o que assinou e rejeita qualquer alteração', () => {
     const token = sign({ t: 'save', a: 1 });
@@ -33,7 +37,7 @@ describe('assinatura HMAC', () => {
   });
 
   it('o cliente consegue ler o save sem verificar', () => {
-    const token = saveWith([3, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const token = saveWith([3, 1]);
     expect(peekToken<SavePayload>(token)?.stars[0]).toBe(3);
   });
 });
@@ -42,16 +46,16 @@ describe('desbloqueio das fases', () => {
   it('a fase 1 está sempre aberta; a 2 exige ★ na 1', () => {
     expect(startLevel({ locale: L, lvl: 1, save: null }).ok).toBe(true);
     expect(startLevel({ locale: L, lvl: 2, save: null })).toMatchObject({ ok: false, status: 403 });
-    expect(startLevel({ locale: L, lvl: 2, save: saveWith([1, 0, 0, 0, 0, 0, 0, 0, 0, 0]) }).ok).toBe(true);
+    expect(startLevel({ locale: L, lvl: 2, save: upTo(1) }).ok).toBe(true);
   });
 
   it('um save forjado não desbloqueia nada', () => {
-    const fake = Buffer.from(JSON.stringify({ ...emptySave(L), stars: Array(10).fill(3) })).toString('base64url');
+    const fake = Buffer.from(JSON.stringify({ ...emptySave(L), stars: Array(TOTAL_LEVELS).fill(3) })).toString('base64url');
     expect(startLevel({ locale: L, lvl: 5, save: `${fake}.assinatura` })).toMatchObject({ ok: false, status: 403 });
   });
 
   it('fase ou idioma inexistente', () => {
-    expect(startLevel({ locale: L, lvl: 11, save: null })).toMatchObject({ ok: false, status: 404 });
+    expect(startLevel({ locale: L, lvl: TOTAL_LEVELS + 1, save: null })).toMatchObject({ ok: false, status: 404 });
     expect(startLevel({ locale: 'xx', lvl: 1, save: null })).toMatchObject({ ok: false, status: 404 });
   });
 
@@ -92,7 +96,7 @@ describe('replay autoritativo', () => {
   });
 
   it('rejeita par que cruza um grampo (fronteira de palavra)', () => {
-    const { session } = start(3, saveWith([1, 1, 0, 0, 0, 0, 0, 0, 0, 0]), 'f3-gato-pato-rato');
+    const { session } = start(3, upTo(2), 'f3-gato-pato-rato');
     // "o gato": 'o' e '▁' estão em chunks diferentes
     expect(completeLevel({ session, save: null, log: [['o', '▁']] })).toMatchObject({ ok: false, error: 'invalid_log' });
   });
@@ -122,7 +126,7 @@ describe('replay autoritativo', () => {
 
   it('não coube → 0 estrelas e o save não piora', () => {
     const { session } = start(1);
-    const r = completeLevel({ session, save: saveWith([2, 0, 0, 0, 0, 0, 0, 0, 0, 0]), log: [] });
+    const r = completeLevel({ session, save: saveWith([2]), log: [] });
     expect(r.ok && r.result.stars).toBe(0);
     expect(r.ok && verify<SavePayload>(r.save)!.stars[0]).toBe(2);
   });
@@ -141,25 +145,61 @@ describe('replay autoritativo', () => {
   });
 
   it('strawberry: com o vocabulário de referência o modelo responde 2', () => {
-    const save = saveWith([1, 1, 1, 1, 1, 1, 0, 0, 0, 0]);
-    const { session } = start(7, save, 'f7-morango');
-    const r = completeLevel({ session, save, log: greedyLog(7, 'f7-morango') });
+    const save = upTo(8);
+    const { session } = start(9, save, 'f7-morango');
+    const r = completeLevel({ session, save, log: greedyLog(9, 'f7-morango') });
     expect(r.ok && r.result.strawberry).toMatchObject({ naive: 2, actual: 3 });
   });
 
   it('boss: o vocabulário português congelado vem junto e o inglês custa mais', () => {
-    const save = saveWith([1, 1, 1, 1, 1, 1, 1, 1, 1, 0]);
-    const { session, level } = start(10, save);
+    const save = upTo(BOSS_LEVEL - 1);
+    const { session, level } = start(BOSS_LEVEL, save);
     expect(level.frozen?.length).toBe(1500);
     const r = completeLevel({ session, save, log: [] });
     expect(r.ok && r.result.compare!.en.tokens).toBeGreaterThan(r.ok ? r.result.compare!.pt.tokens : 0);
   });
 });
 
+describe('save v1 (10 fases) → v2 (16 fases)', () => {
+  const v1 = (stars: number[]) => sign({ t: 'save', v: 1, locale: L, stars, best: { 'f4-bagre-branco': 42_000 }, iat: 1 });
+
+  it('as estrelas vão para as posições novas e os recordes ficam', () => {
+    const r = startLevel({ locale: L, lvl: 5, save: v1([3, 2, 1, 3, 0, 0, 0, 0, 0, 0]) });
+    expect(r.ok).toBe(true);
+    const stars = migrateStars([3, 2, 1, 3, 0, 0, 0, 0, 0, 0], 1);
+    expect(stars.slice(0, 6)).toEqual([3, 2, 1, 0, 3, 0]);
+    expect(stars).toHaveLength(TOTAL_LEVELS);
+    const { session } = start(1);
+    const done = completeLevel({ session, save: v1([3, 2, 1, 3, 0, 0, 0, 0, 0, 0]), log: [] });
+    expect(done.ok && verify<SavePayload>(done.save)).toMatchObject({ v: 2, best: { 'f4-bagre-branco': 42_000 } });
+  });
+
+  it('quem tinha zerado continua com tudo aberto, inclusive as fases novas', () => {
+    const stars = migrateStars(Array(10).fill(3), 1);
+    for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl++) {
+      if (lvl <= 14) expect(isUnlocked(stars, lvl)).toBe(true);
+    }
+    // a primeira fase nova (4) vira o "Continuar"
+    expect(nextLevel(stars)).toBe(4);
+    // o Ato IV abre depois do boss, que já tinha estrela
+    expect(isUnlocked(stars, 14)).toBe(true);
+    expect(isUnlocked(stars, 15)).toBe(false);
+  });
+
+  it('o mapa v1 → v2 cobre as 10 fases antigas, em ordem', () => {
+    expect(V1_TO_V2).toHaveLength(10);
+    expect([...V1_TO_V2].sort((a, b) => a - b)).toEqual([...V1_TO_V2]);
+    expect(V1_TO_V2.at(-1)).toBe(BOSS_LEVEL);
+  });
+});
+
 describe('conteúdo', () => {
   for (const [locale, levels] of Object.entries(CONTENT)) {
-    it(`${locale}: 10 fases, ids e títulos únicos`, () => {
-      expect(levels.map((l) => l.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    it(`${locale}: ${TOTAL_LEVELS} fases no layout dos atos, 5 textos cada, ids e títulos únicos`, () => {
+      expect(levels.map((l) => l.id)).toEqual(Array.from({ length: TOTAL_LEVELS }, (_, i) => i + 1));
+      for (const { act, levels: ids } of ACTS) for (const id of ids) expect(levels[id - 1].act).toBe(act);
+      expect(levels[BOSS_LEVEL - 1].kind).toBe('boss');
+      for (const level of levels) expect(level.variants, `fase ${level.id}`).toHaveLength(5);
       const variants = levels.flatMap((l) => l.variants);
       expect(new Set(variants.map((v) => v.id)).size).toBe(variants.length);
       expect(new Set(variants.map((v) => v.title)).size).toBe(variants.length);
@@ -167,7 +207,7 @@ describe('conteúdo', () => {
     for (const level of levels) {
       for (const variant of level.variants) {
         it(`${locale} · fase ${level.id} · ${variant.title}: calibrada`, () => {
-          expect(checkVariant(computeVariant(locale, level, variant))).toEqual([]);
+          expect(checkVariant(computeVariant(locale, level, variant), locale)).toEqual([]);
         });
       }
     }

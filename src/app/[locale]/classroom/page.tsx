@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CreditsFooter } from '@/components/CreditsFooter';
+import { alternates } from '@/lib/alternates';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Link } from '@/i18n/navigation';
 import { AUTHOR, RELEASE_YEAR, siteUrl } from '@/lib/site';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'classroom' });
-  return { title: t('title'), description: t('lead') };
+  return { title: t('title'), description: t('lead'), alternates: alternates(locale, '/classroom') };
 }
 
 export default async function Classroom({ params }: { params: Promise<{ locale: string }> }) {
@@ -23,9 +25,12 @@ export default async function Classroom({ params }: { params: Promise<{ locale: 
         <Link className="btn btn-ghost btn-sm" href="/">
           ← TokenCrunch
         </Link>
-        <Link className="btn btn-primary btn-sm" href="/play">
-          {t('play')}
-        </Link>
+        <div className="page-head-end">
+          <Link className="btn btn-primary btn-sm" href="/play">
+            {t('play')}
+          </Link>
+        </div>
+        <LanguageSwitch href="/classroom" />
       </div>
       <h1>{t('title')}</h1>
       <p className="lead">{t('lead')}</p>
@@ -43,6 +48,14 @@ export default async function Classroom({ params }: { params: Promise<{ locale: 
           <li key={x}>{x}</li>
         ))}
       </ul>
+
+      <h2>{t('labTitle')}</h2>
+      <p>{t('lab')}</p>
+      <p>
+        <Link className="btn" href="/lab">
+          {t('labOpen')}
+        </Link>
+      </p>
 
       <h2>{t('mapTitle')}</h2>
       <ul>
@@ -84,7 +97,7 @@ export default async function Classroom({ params }: { params: Promise<{ locale: 
       <p>{t('sources')}</p>
 
       <h2>{t('citeTitle')}</h2>
-      <p className="cite">{t('citeAbnt', { author: AUTHOR.abnt, year: RELEASE_YEAR, url: siteUrl() })}</p>
+      {t.has('citeAbnt') && <p className="cite">{t('citeAbnt', { author: AUTHOR.abnt, year: RELEASE_YEAR, url: siteUrl() })}</p>}
       <p className="cite">{t('citeApa', { author: AUTHOR.apa, year: RELEASE_YEAR, url: siteUrl() })}</p>
 
       <CreditsFooter />

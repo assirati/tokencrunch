@@ -1,36 +1,32 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { formatTime, isUnlocked, knownTitles, nextLevel, readProgress, seenCards, type SeenCard } from '@/lib/progress';
 import { CardOverlay } from './CardOverlay';
 import { useSaveToken } from './HomeActions';
 import { RestartButton } from './RestartButton';
+import { ACTS, ROMAN, TOTAL_LEVELS } from '@/shared/api';
 import { Stars } from './Stars';
 
-const ACTS: Array<{ act: 1 | 2 | 3; levels: number[] }> = [
-  { act: 1, levels: [1, 2, 3] },
-  { act: 2, levels: [4, 5, 6, 7] },
-  { act: 3, levels: [8, 9, 10] },
-];
-const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const;
 
 export function LevelMap() {
   const t = useTranslations();
+  const locale = useLocale();
   const token = useSaveToken();
   const [open, setOpen] = useState<SeenCard | null>(null);
   // Antes da hidratação (token null no servidor) tudo aparece como novo; depois lê o save local.
   const hydrated = token !== null;
-  const progress = readProgress(token);
-  const titles = hydrated ? knownTitles() : {};
-  const cards = hydrated ? seenCards() : [];
+  const progress = readProgress(locale, token);
+  const titles = hydrated ? knownTitles(locale) : {};
+  const cards = hydrated ? seenCards(locale) : [];
   const next = nextLevel(progress);
   const done = progress.stars.every((s) => s > 0);
 
   return (
     <>
-      {done && <p className="banner">{t('map.complete')}</p>}
+      {done && <p className="banner">{t('map.complete', { n: TOTAL_LEVELS })}</p>}
       {ACTS.map(({ act, levels }) => (
         <section key={act} className="act" aria-labelledby={`act-${act}`}>
           <h2 id={`act-${act}`} className="act-title">

@@ -5,8 +5,13 @@ import type { LevelPayload } from '@/shared/api';
 import { getSfx } from './audio/sfx';
 import type { GameScene, SceneEvents, SceneLabels } from './scene/GameScene';
 
+/** O que a cena precisa de uma fase. O Laboratório monta isto no navegador, sem janela. */
+export type CanvasLevel = Pick<LevelPayload, 'chunks' | 'segments' | 'rules' | 'slots' | 'showPairCount' | 'frozen'> & {
+  window: number | null;
+};
+
 interface Props {
-  level: LevelPayload;
+  level: CanvasLevel;
   reducedMotion: boolean;
   labels: SceneLabels;
   ariaLabel: string;

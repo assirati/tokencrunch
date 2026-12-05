@@ -1,5 +1,5 @@
 import type { Rules } from '@/engine/types';
-import type { LevelKind } from '@/shared/api';
+import type { Act, LevelKind } from '@/shared/api';
 
 export interface VariantDef {
   /** Estável: identifica o recorde de tempo no save. */
@@ -12,7 +12,7 @@ export interface VariantDef {
   proof?: string;
   /** Dica mostrada antes e durante a fase, sem revelar a frase (ex.: "outros verbos terminados em -ando"). */
   proofHint?: string;
-  /** Boss: a mesma ideia em português e em inglês, para comparar o custo. */
+  /** Boss: a mesma ideia em português e em inglês, para comparar o custo (a língua estrangeira precisa custar mais). */
   compare?: { pt: string; en: string };
   /** De onde vem o texto (folclore, domínio público, original). */
   source: string;
@@ -20,7 +20,7 @@ export interface VariantDef {
 
 export interface LevelDef {
   id: number;
-  act: 1 | 2 | 3;
+  act: Act;
   kind: LevelKind;
   rules: Rules;
   showPairCount: boolean;
@@ -35,6 +35,16 @@ export interface LevelDef {
   useBeam: boolean;
   /** Boss: quantas fusões do vocabulário congelado aplicar. */
   frozenMerges?: number;
+  /**
+   * Mecânica que o teste de conteúdo confere em cada variante:
+   * - 'case': surgem tokens que diferem só pela maiúscula;
+   * - 'accentBytes': uma das 2 primeiras fusões gulosas junta os bytes de um acento;
+   * - 'digits': o vocabulário de referência funde dígitos;
+   * - 'multibyte': uma das fusões gulosas junta bytes de um caractere de 3 ou 4 bytes (emoji, japonês).
+   */
+  mechanic?: 'case' | 'accentBytes' | 'digits' | 'multibyte';
+  /** Desafio de fim de ato: aceita textos mais longos (o mesmo limite do corpus). */
+  challenge?: boolean;
   card?: string;
   variants: VariantDef[];
 }

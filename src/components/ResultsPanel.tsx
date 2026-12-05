@@ -1,10 +1,10 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { mergePair, totalTokens } from '@/engine/bpe';
 import { tierOf } from '@/engine/encoding';
-import type { Chunks, Pair } from '@/engine/types';
+import type { Chunks, DisplayRules, Pair } from '@/engine/types';
 import { buildVocabIndex, tokenId } from '@/engine/vocab';
 import { getSfx } from '@/game/audio/sfx';
 import { formatTime } from '@/lib/progress';
@@ -27,13 +27,13 @@ interface Props {
 function ProofReplay({
   chunks,
   log,
-  byteLevel,
+  rules,
   reduced,
   onDone,
 }: {
   chunks: Chunks;
   log: Pair[];
-  byteLevel: boolean;
+  rules: DisplayRules;
   reduced: boolean;
   onDone: () => void;
 }) {
@@ -91,8 +91,8 @@ function ProofReplay({
       onClick={() => !done && window.dispatchEvent(new Event('tokencrunch:skip-proof'))}
       aria-live="polite"
     >
-      {state.flat().map((tok, i) => (
-        <Capsule key={`${i}-${tok}`} token={tok} byteLevel={byteLevel} />
+      {state.flat().map((tok, i, all) => (
+        <Capsule key={`${i}-${tok}`} token={tok} rules={rules} prev={all[i - 1]} />
       ))}
     </div>
   );
@@ -131,6 +131,7 @@ function StrawberryReveal({ s, log }: { s: NonNullable<CompleteResult['strawberr
 
 export function ResultsPanel(p: Props) {
   const t = useTranslations('results');
+  const locale = useLocale();
   const { result, level } = p;
   const hasProof = Boolean(result.proof);
   const [proofDone, setProofDone] = useState(!hasProof);
@@ -184,7 +185,7 @@ export function ResultsPanel(p: Props) {
             <ProofReplay
               chunks={result.proof.chunks}
               log={p.log}
-              byteLevel={level.rules.byteLevel}
+              rules={level.rules}
               reduced={p.reducedMotion}
               onDone={() => setProofDone(true)}
             />
@@ -200,12 +201,13 @@ export function ResultsPanel(p: Props) {
           <div className="proof">
             <div className="proof-title">{t('compareTitle')}</div>
             <div className="compare">
-              {(['pt', 'en'] as const).map((k) => {
+              {/* a língua nativa vem primeiro; a estrangeira (a cara no boss) fica em vermelho */}
+              {(locale.startsWith('pt') ? (['pt', 'en'] as const) : (['en', 'pt'] as const)).map((k, i) => {
                 const max = Math.max(result.compare!.pt.tokens, result.compare!.en.tokens);
                 return (
                   <div key={k} className="compare-row">
                     <span>{k === 'pt' ? t('comparePt') : t('compareEn')}</span>
-                    <div className={`compare-bar ${k}`} style={{ width: `${(result.compare![k].tokens / max) * 100}%` }} />
+                    <div className={`compare-bar${i ? ' foreign' : ''}`} style={{ width: `${(result.compare![k].tokens / max) * 100}%` }} />
                     <b>{result.compare![k].tokens}</b>
                     <span className="compare-text">{result.compare![k].text}</span>
                   </div>

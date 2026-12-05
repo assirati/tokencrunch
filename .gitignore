@@ -15,7 +15,7 @@ next-env.d.ts
 .vercel
 
 # corpus baixado para treinar o vocabulário do boss (regenerável com `npm run corpus`)
-/scripts/corpus/*.txt
+/scripts/corpus/**/*.txt
 
 # sistema
 .DS_Store

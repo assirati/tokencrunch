@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CreditsFooter } from '@/components/CreditsFooter';
 import { Link } from '@/i18n/navigation';
-import { AUTHOR, LICENSE } from '@/lib/site';
+import { alternates } from '@/lib/alternates';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { LICENSE, licenseUrl } from '@/lib/site';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'about' });
-  return { title: t('title') };
+  return { title: t('title'), alternates: alternates(locale, '/about') };
 }
 
 export default async function About({ params }: { params: Promise<{ locale: string }> }) {
@@ -23,9 +25,12 @@ export default async function About({ params }: { params: Promise<{ locale: stri
         <Link className="btn btn-ghost btn-sm" href="/">
           ← TokenCrunch
         </Link>
-        <Link className="btn btn-primary btn-sm" href="/play">
-          {tc('play')}
-        </Link>
+        <div className="page-head-end">
+          <Link className="btn btn-primary btn-sm" href="/play">
+            {tc('play')}
+          </Link>
+        </div>
+        <LanguageSwitch href="/about" />
       </div>
       <h1>{t('title')}</h1>
 
@@ -33,7 +38,6 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       {list('why').map((p) => (
         <p key={p}>{p}</p>
       ))}
-      <p className="signature">{AUTHOR.url ? <a href={AUTHOR.url} rel="author">{AUTHOR.name}</a> : AUTHOR.name}</p>
 
       <h2>{t('howTitle')}</h2>
       {list('how').map((p) => (
@@ -59,8 +63,8 @@ export default async function About({ params }: { params: Promise<{ locale: stri
       <h2>{t('licenseTitle')}</h2>
       <p>
         {t('license', { license: LICENSE.name })}{' '}
-        <a href={LICENSE.url} rel="license" target="_blank">
-          {LICENSE.url.replace('https://', '')}
+        <a href={licenseUrl(locale)} rel="license" target="_blank">
+          {licenseUrl(locale).replace('https://', '')}
         </a>
       </p>
 

@@ -20,7 +20,18 @@ export interface Rules {
   locks: boolean;
   /** Vocabulário base de bytes UTF-8 em vez de caracteres. */
   byteLevel: boolean;
+  /** Números cortados em grupos de até 3 dígitos, sem o espaço da frente (como no GPT-4). */
+  digits?: 3;
+  /**
+   * Como mostrar um pedaço de letra nas fases com bytes:
+   * - 'latin' (padrão): `◌` + a letra, supondo o 1º byte C3 (À–ÿ, todo o português);
+   * - 'generic': `◌` para o 1º byte e `•` para cada byte de continuação (emoji, japonês…).
+   */
+  byteDisplay?: 'latin' | 'generic';
 }
+
+/** O que a exibição de um token precisa saber das regras. */
+export type DisplayRules = Pick<Rules, 'byteLevel' | 'byteDisplay'>;
 
 export const SPACE = '▁';
 export const FIRST_MERGE_ID = 256;

@@ -170,15 +170,10 @@ button {
   justify-content: center;
 }
 .home-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
+  margin: 0;
   color: var(--dim);
   font-size: 13px;
-}
-.home-footer a {
-  color: var(--muted);
+  text-align: center;
 }
 
 .toggles {
@@ -211,7 +206,6 @@ button {
 .page-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -733,7 +727,7 @@ button.cap {
   background: var(--cyan);
   transition: width 0.8s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-.compare-bar.en {
+.compare-bar.foreign {
   background: var(--red);
 }
 .compare-text {
@@ -822,7 +816,6 @@ html[data-motion='reduced'] *::after {
 .credits a { color: var(--muted); }
 .credits-note { font-size: 12px; color: var(--dim); }
 .cite { font-family: var(--mono); font-size: 13px; }
-.signature { color: var(--muted); font-style: italic; }
 .demo { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0; min-height: 40px; }
 .demo-row { display: inline-flex; gap: 4px; align-items: center; }
 .demo-count { margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -935,4 +928,261 @@ html[data-motion='reduced'] *::after {
     max-width: 100%;
     align-self: flex-start;
   }
+}
+
+/* ---------- mapa: cabeçalho com o link do Laboratório ---------- */
+.map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Laboratório ---------- */
+.lab .hud-title {
+  margin: 0;
+}
+.lab-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lab-input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 16px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--frame-2);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.lab-input::placeholder {
+  color: var(--dim);
+}
+.lab-input:focus-visible {
+  outline: 2px solid var(--cyan-2);
+  outline-offset: 1px;
+}
+.lab-count {
+  font-size: 11px;
+  color: var(--dim);
+  min-width: 6ch;
+  text-align: right;
+}
+.lab-count.over {
+  color: var(--red-2);
+}
+.lab-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+.lab-example {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--frame);
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.lab-example:hover {
+  border-color: var(--frame-2);
+}
+.lab-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--red-2);
+}
+.lab-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.lab-stats b {
+  color: var(--text);
+}
+.lab-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.lab-empty p {
+  max-width: 52ch;
+  margin: 0;
+}
+.lab-rules {
+  font-size: 13px;
+  color: var(--dim);
+}
+.lab .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 560px) {
+  .lab-count {
+    display: none;
+  }
+  /* exemplos numa faixa só, com rolagem lateral, para sobrar altura para o tabuleiro */
+  .lab-examples {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lab-examples > * {
+    flex: none;
+  }
+}
+/* O Laboratório rola como página: tabuleiro de altura fixa e os créditos embaixo. */
+.game.lab {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+.lab .board {
+  flex: none;
+  height: clamp(300px, 60dvh, 720px);
+}
+.lab .credits {
+  margin: 0;
+  padding: 18px 14px calc(24px + env(safe-area-inset-bottom));
+}
+/* No jogo o "Enviar" desativado fica visível de propósito; no Laboratório os botões seguem o padrão. */
+.lab .btn-primary:disabled {
+  opacity: 0.38;
+}
+
+/* ---------- troca de idioma ---------- */
+.page-head-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+.page-head .btn,
+.lab .btn {
+  white-space: nowrap;
+}
+/* Celular: voltar e idioma na primeira linha; o resto (som, animações, jogar) na seguinte. */
+@media (max-width: 480px) {
+  .page-head .lang-select {
+    margin-left: auto;
+  }
+  .page-head-end {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}
+@media (max-width: 480px) {
+  .page-head {
+    gap: 8px;
+  }
+  .page-head-end {
+    gap: 6px;
+  }
+}
+/* Laboratório no celular: o título desce para uma linha própria e não é cortado. */
+@media (max-width: 480px) {
+  .lab .hud-top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .lab .hud-title {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- menu de idiomas (globo) ---------- */
+.lang-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--muted);
+}
+.lang-select:hover,
+.lang-select:focus-within {
+  color: var(--text);
+}
+.lang-select svg {
+  position: absolute;
+  pointer-events: none;
+}
+.lang-select .lang-globe {
+  left: 10px;
+  width: 15px;
+  height: 15px;
+}
+.lang-select .lang-chevron {
+  right: 9px;
+  width: 13px;
+  height: 13px;
+}
+.lang-select select {
+  appearance: none;
+  -webkit-appearance: none;
+  color-scheme: dark;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--frame);
+  border-radius: 999px;
+  padding: 6px 28px 6px 31px;
+  cursor: pointer;
+}
+.lang-select select:hover {
+  border-color: var(--frame-2);
+}
+.lang-select select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.lang-select option {
+  background: var(--panel);
+  color: var(--text);
+}
+/* No celular, abaixo de 16px o iPhone dá zoom ao tocar no menu. */
+@media (pointer: coarse) {
+  .lang-select select {
+    font-size: 16px;
+  }
+}
+.home {
+  position: relative;
+  padding-top: 64px;
+}
+.home-lang {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.page-head {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.lab .lab-play {
+  margin-left: auto;
 }

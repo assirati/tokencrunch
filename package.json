@@ -2,7 +2,7 @@
   "name": "tokencrunch",
   "version": "0.1.0",
   "private": true,
-  "description": "TokenCrunch — um puzzle em que você é o tokenizador BPE de um modelo de linguagem.",
+  "description": "TokenCrunch: um puzzle em que você é o tokenizador BPE de um modelo de linguagem.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

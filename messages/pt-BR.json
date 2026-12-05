@@ -13,7 +13,9 @@
     "level": "Fase {n}",
     "act": "Ato {n}",
     "cancel": "Cancelar",
-    "help": "Como jogar"
+    "help": "Como jogar",
+    "language": "Idioma",
+    "notFound": "404 · TOKEN DESCONHECIDO"
   },
   "settings": {
     "sound": "Som",
@@ -28,35 +30,74 @@
     "play": "Jogar",
     "continue": "Continuar · Fase {n}",
     "map": "Mapa de fases",
-    "classroom": "Quer usar em sala de aula?",
-    "footer": "Jogo educativo aberto · sem cadastro · o progresso fica salvo neste navegador",
-    "restart": "Recomeçar do zero"
+    "footer": "16 fases · cerca de 40 minutos · gratuito e sem cadastro · o progresso fica salvo neste navegador",
+    "restart": "Recomeçar do zero",
+    "lab": "Laboratório"
   },
   "map": {
     "title": "Mapa de fases",
     "acts": {
       "1": "O algoritmo",
       "2": "Trava-línguas",
-      "3": "A era dos LLMs"
+      "3": "A era dos LLMs",
+      "4": "Além das letras"
     },
     "locked": "Bloqueada",
     "lockedHint": "Conclua a fase anterior",
     "best": "recordes",
     "archive": "Conhecimento desbloqueado",
     "archiveEmpty": "Os cards aparecem aqui conforme você avança no jogo.",
-    "complete": "Você concluiu as 10 fases. Tente 3 estrelas em todas ou bata seus recordes em outros textos."
+    "complete": "Você concluiu as {n} fases. Tente 3 estrelas em todas ou bata seus recordes em outros textos.",
+    "lab": "Laboratório: teste o seu texto"
+  },
+  "lab": {
+    "title": "Laboratório",
+    "lead": "Digite qualquer texto e veja como ele vira tokens. Funda os pares à mão ou deixe o BPE escolher.",
+    "play": "Jogar",
+    "inputLabel": "Texto para quebrar em tokens",
+    "placeholder": "Seu nome ou qualquer frase",
+    "load": "Quebrar em tokens",
+    "examples": "Experimente:",
+    "exampleTexts": [
+      "o rato roeu a roupa do rei de Roma",
+      "otorrinolaringologista",
+      "strawberry",
+      "🍕🍕🍕",
+      "2024 + 2025"
+    ],
+    "tooLong": "Texto longo demais para o tabuleiro. Emoji e letras de outros alfabetos ocupam mais blocos.",
+    "empty": "Digite um texto acima e aperte Quebrar em tokens. Cada letra vira um bloco, e você junta os pares que se repetem.",
+    "rules": "Regras do Ato IV: grampos entre as palavras, letras com acento e emoji em bytes, números em grupos de até 3 dígitos.",
+    "chars": "<b>{n}</b> {n, plural, one {caractere} other {caracteres}}",
+    "bytes": "<b>{n}</b> {n, plural, one {byte} other {bytes}}",
+    "tokens": "<b>{n}</b> {n, plural, one {token} other {tokens}}",
+    "merges": "<b>{n}</b> {n, plural, =0 {fusões} one {fusão} other {fusões}}",
+    "next": "Próxima fusão do BPE",
+    "auto": "BPE até o fim",
+    "stop": "Parar",
+    "ids": "Ver os IDs",
+    "ready": "PRONTO · FUNDA UM PAR OU PEÇA AO BPE",
+    "noPair": "NENHUM PAR APARECE DUAS VEZES · O BPE PAROU",
+    "idsShown": "ESTES SÃO OS NÚMEROS QUE O MODELO RECEBE",
+    "board": "Tabuleiro: {n} tokens. Use as setas para escolher um par e Enter para fundir."
   },
   "levels": {
     "1": "Funda pares de letras até o texto caber na janela.",
     "2": "Repare nas terminações que se repetem.",
     "3": "NOVO: GRAMPOS. Fusões não cruzam palavras.",
-    "4": "A contagem sumiu. Confie no brilho.",
-    "5": "NOVO: MAIÚSCULAS CONTAM.",
-    "6": "Poucos slots. Escolha bem.",
-    "7": "TEXTO EM INGLÊS.",
-    "8": "NOVO: BYTES. Letras com acento ocupam dois blocos: ◌ e a letra.",
-    "9": "NOVO: CORPUS. Vários textos, um vocabulário.",
-    "10": "VOCABULÁRIO PORTUGUÊS CONGELADO. Texto em inglês."
+    "4": "DESAFIO DO ATO I. Texto mais longo, janela mais apertada.",
+    "5": "A contagem sumiu. Confie no brilho.",
+    "6": "NOVO: MAIÚSCULAS CONTAM.",
+    "7": "Poucos slots. Escolha bem.",
+    "8": "DESAFIO DO ATO II. Trava-línguas compridos.",
+    "9": "TEXTO EM INGLÊS.",
+    "10": "NOVO: BYTES. Letras com acento ocupam dois blocos: ◌ e a letra.",
+    "11": "NOVO: CORPUS. Vários textos, um vocabulário.",
+    "12": "DESAFIO DO ATO III. Texto longo e cheio de acentos.",
+    "13": "VOCABULÁRIO PORTUGUÊS CONGELADO. Texto em inglês.",
+    "14": "NOVO: NÚMEROS. Cada número é cortado em grupos de até 3 dígitos, e o espaço antes dele fica sozinho.",
+    "15": "NOVO: EMOJI. A maioria dos emoji ocupa 4 blocos (◌ e três •). Uma letra japonesa ocupa 3.",
+    "16": "DESAFIO FINAL. Grampos, bytes, números e emoji juntos."
   },
   "intro": {
     "start": "Começar",
@@ -180,13 +221,37 @@
       "title": "Quem paga mais tokens",
       "body": "No boss, um vocabulário treinado em português tentou ler inglês e quebrou tudo em pedaços: a mesma ideia custou {en} tokens em inglês e {pt} em português. No mundo real acontece o contrário. A maioria dos tokenizadores é treinada com muito mais texto em inglês, então o inglês sai barato e as outras línguas se quebram em mais pedaços. Em 2023, Aleksandar Petrov e colegas mediram isso e viram que a mesma frase traduzida pode custar até 15 vezes mais tokens em algumas línguas. Mais tokens significam pagar mais, esperar mais e caber menos texto na janela. O português também costuma custar mais tokens que o inglês."
     },
+    "order": {
+      "title": "A ordem das fusões",
+      "body": "Seu vocabulário é uma lista de regras, na ordem em que você criou cada fusão. Para quebrar um texto novo, como o Prompt surpresa, o tokenizador começa pelas letras soltas e aplica a regra 1, depois a 2, depois a 3, até o fim da lista. {example} Uma regra só funciona se as peças dela já existirem naquele momento. Por isso a ordem importa: uma fusão de três letras depende de uma fusão de duas que veio antes. Os tokenizadores de verdade guardam essa lista. A do GPT-2 tem 50 mil regras."
+    },
+    "glitch": {
+      "title": "Tokens fantasmas",
+      "body": "Em 2023, Jessica Rumbelow e Matthew Watkins encontraram tokens estranhos no vocabulário do GPT-2 e do GPT-3. Um deles era [▁SolidGoldMagikarp], o nome de um usuário do Reddit. Quando alguém pedia ao ChatGPT para repetir essa palavra, ele respondia outra coisa, como \"distribute\". A explicação mais aceita é que o nome aparecia muito nos textos usados para montar o vocabulário e virou um token só, mas quase não aparecia nos textos usados para treinar o modelo. O modelo recebia um ID que quase nunca tinha visto e não sabia o que fazer com ele."
+    },
+    "vocabsize": {
+      "title": "Vocabulários de verdade",
+      "body": "Nesta fase você tinha 10 slots. O vocabulário do GPT-2, de 2019, tem cerca de 50 mil tokens. O do GPT-4, de 2023, tem cerca de 100 mil, e o do GPT-4o, de 2024, cerca de 200 mil. Com mais tokens, palavras inteiras viram um token só e os textos ficam mais curtos, principalmente em línguas que não são o inglês, como o português. O preço é que cada token precisa de uma linha na tabela de embeddings, e o modelo fica maior. Quem cria um modelo escolhe o tamanho do vocabulário pesando essa troca."
+    },
+    "numbers": {
+      "title": "Números em pedaços",
+      "body": "Nesta fase cada número foi cortado em grupos de até 3 dígitos, da esquerda para a direita: 2024 vira [202] e [4]. O tokenizador do GPT-4 faz assim. O Llama 1 e o Llama 2 separavam cada dígito, e o GPT-2 juntava dígitos do jeito que eles apareciam nos textos de treino, então um ano comum podia virar um token só e um número qualquer virava pedaços irregulares. Esses pedaços não combinam com unidades, dezenas e centenas. Isso ajuda a explicar por que modelos de linguagem já erraram contas simples, como somar dois números grandes."
+    },
+    "emoji": {
+      "title": "Um emoji, quatro bytes",
+      "body": "No UTF-8, o jeito mais comum de guardar texto, cada caractere ocupa de 1 a 4 bytes. Letras sem acento ocupam 1, letras com acento ocupam 2, letras japonesas ocupam 3 e a maioria dos emoji ocupa 4. Alguns emoji são vários emoji colados por um caractere invisível, como as famílias, e passam de 20 bytes. {example} Um tokenizador treinado com muitos emoji aprende a juntar esses bytes. Se viu poucos, cada emoji vira vários tokens. O mesmo vale para línguas de outros alfabetos que apareceram pouco no treino, e o texto nelas fica mais caro."
+    },
+    "after": {
+      "title": "Depois dos tokens",
+      "body": "Você fez a primeira etapa de um modelo de linguagem. Depois dela, cada ID vira um vetor (o embedding), e a rede neural relaciona cada token com os anteriores para calcular qual token deve vir em seguida. O modelo escolhe um, acrescenta ao texto e repete, um token por vez. Por isso as respostas aparecem aos poucos na tela. Tudo o que o modelo lê e escreve passa por um vocabulário montado por um tokenizador como o seu. No Laboratório você pode testar o seu próprio texto."
+    },
     "example": "Você criou o token [{token}].",
     "exampleBytes": "Sua fusão [{token}] juntou bytes.",
     "wait": "Continuar em {n} segundos"
   },
   "classroom": {
     "title": "TokenCrunch em sala de aula",
-    "lead": "Um jogo de 20 a 25 minutos em que os alunos executam, com as próprias mãos, o algoritmo que os modelos de linguagem usam para transformar texto em números. Funciona no celular ou no computador, sem cadastro.",
+    "lead": "Um jogo de 16 fases, com cerca de 40 minutos, em que os alunos executam com as próprias mãos o algoritmo que os modelos de linguagem usam para transformar texto em números. Funciona no celular ou no computador, sem cadastro.",
     "objectivesTitle": "O que os alunos aprendem jogando",
     "objectives": [
       "Modelos de linguagem leem o texto em tokens, que são convertidos em números (IDs).",
@@ -194,28 +259,40 @@
       "A janela de contexto tem limite e cada token tem custo computacional.",
       "Um tokenizador é treinado uma vez e depois congelado, por isso o vocabulário precisa servir para textos novos.",
       "Por que modelos já erraram ao contar letras (\"strawberry\").",
-      "A tokenização é desigual entre línguas. No mundo real, o português costuma custar mais tokens que o inglês."
+      "A tokenização é desigual entre línguas. No mundo real, o português costuma custar mais tokens que o inglês.",
+      "Números e emoji também viram tokens. O jeito de cortá-los ajuda a explicar erros de conta e o custo maior de outros alfabetos.",
+      "O vocabulário e o modelo são treinados em etapas diferentes, e isso pode gerar tokens que o modelo não sabe usar."
     ],
     "howTitle": "Como aplicar",
     "how": [
-      "Duração: 20 a 25 minutos para as 10 fases. Os cards entre as fases levam alguns segundos de leitura e podem ser relidos depois no mapa.",
+      "Duração: cerca de 40 minutos para as 16 fases. Cabe numa aula de 50 minutos com uma conversa no fim, ou em duas aulas, com os Atos I e II na primeira e os Atos III e IV na segunda.",
+      "Os cards entre as fases levam alguns segundos de leitura e podem ser relidos depois no mapa.",
       "Celular ou computador com navegador atualizado. Não há cadastro: o progresso fica salvo no navegador do aluno.",
       "Sugestão: deixe a turma jogar o Ato I sem explicação nenhuma e só depois conversem sobre o que é um token.",
       "Cada texto sorteado tem um título único. Alunos que pegaram o mesmo título podem comparar os tempos.",
       "O jogo funciona com teclado (setas e Enter) e com leitor de tela."
     ],
+    "labTitle": "Laboratório",
+    "lab": "No Laboratório o aluno digita qualquer texto, até 120 caracteres, e vê em quantos blocos ele começa. Pode fundir à mão ou pedir ao BPE a próxima fusão, e no fim vê os IDs que o modelo recebe. Uma atividade de abertura: cada aluno digita o próprio nome e anota quantos blocos ele ocupa antes das fusões. Nomes com acento ou letras de outros alfabetos ocupam mais. O Laboratório não tem estrelas e não salva nada.",
+    "labOpen": "Abrir o Laboratório",
     "mapTitle": "Conceito por fase",
     "map": [
       "Fase 1: token e janela de contexto",
       "Fase 2: BPE como compressão (Gage, 1994) e sufixos que generalizam",
       "Fase 3: pré-tokenização (fronteiras de palavra)",
-      "Fase 4: frequência de pares sem contagem explícita",
-      "Fase 5: palavras raras (Sennrich et al., 2016) e maiúsculas",
-      "Fase 6: custo computacional e vocabulário limitado",
-      "Fase 7: cegueira de caracteres (\"strawberry\")",
-      "Fase 8: BPE em bytes (GPT-2, 2019), IDs e embeddings",
-      "Fase 9: treino em corpus e generalização",
-      "Fase 10: vocabulário congelado e viés linguístico (Petrov et al., 2023)"
+      "Fase 4: desafio do Ato I e a ordem das fusões",
+      "Fase 5: frequência de pares sem contagem explícita",
+      "Fase 6: palavras raras (Sennrich et al., 2016) e maiúsculas",
+      "Fase 7: custo computacional e vocabulário limitado",
+      "Fase 8: desafio do Ato II e tokens fantasmas (Rumbelow e Watkins, 2023)",
+      "Fase 9: cegueira de caracteres (\"strawberry\")",
+      "Fase 10: BPE em bytes (GPT-2, 2019), IDs e embeddings",
+      "Fase 11: treino em corpus e generalização",
+      "Fase 12: desafio do Ato III e o tamanho dos vocabulários reais",
+      "Fase 13: vocabulário congelado e viés linguístico (Petrov et al., 2023)",
+      "Fase 14: números em grupos de dígitos e erros de conta",
+      "Fase 15: UTF-8, emoji e outros alfabetos",
+      "Fase 16: desafio final e o que acontece depois da tokenização"
     ],
     "questionsTitle": "Perguntas para discussão",
     "acts": [
@@ -242,6 +319,14 @@
           "No boss, o inglês ficou caro. No mundo real, qual língua fica cara? Quem é prejudicado por isso?",
           "Como vocês desenhariam um tokenizador mais justo entre as línguas?"
         ]
+      },
+      {
+        "title": "Depois do Ato IV",
+        "questions": [
+          "Por que um modelo que recebe 2024 como [202] e [4] pode errar uma conta?",
+          "Uma mensagem cheia de emoji custa mais ou menos tokens que a mesma mensagem escrita com palavras? Por quê?",
+          "Se vocês fossem criar um tokenizador para a escola, que textos usariam para treiná-lo?"
+        ]
       }
     ],
     "unpluggedTitle": "Se você já usa o CS Unplugged",
@@ -260,7 +345,7 @@
       "Eixo Cultura Digital: impactos sociais da tecnologia (custo, acesso e desigualdade entre línguas)."
     ],
     "sourcesTitle": "Textos usados no jogo",
-    "sources": "Trava-línguas do folclore brasileiro (tradição oral), trechos em domínio público de Gonçalves Dias, Casimiro de Abreu, José de Alencar, Machado de Assis, Fernando Pessoa e Luís de Camões, e textos originais do TokenCrunch. O vocabulário congelado do boss foi treinado em cinco livros de Machado de Assis (Project Gutenberg, domínio público), na ortografia da época.",
+    "sources": "Trava-línguas do folclore brasileiro e ditados populares (tradição oral), trechos em domínio público de Gonçalves Dias, Casimiro de Abreu, José de Alencar, Machado de Assis, Olavo Bilac, Castro Alves, Fernando Pessoa e Luís de Camões, e textos originais do TokenCrunch. O vocabulário congelado do boss foi treinado em cinco livros de Machado de Assis (Project Gutenberg, domínio público), na ortografia da época.",
     "play": "Abrir o jogo",
     "citeTitle": "Como citar",
     "citeAbnt": "ABNT: {author}. TokenCrunch: um jogo sobre tokenização em modelos de linguagem. {year}. Disponível em: {url}. Acesso em: [data].",
@@ -273,7 +358,8 @@
   },
   "credits": {
     "createdBy": "Criado por <link>{name}</link>",
-    "about": "Sobre o projeto",
+    "classroom": "Quer usar em sala de aula?",
+    "about": "Sobre",
     "license": "Licença {license}",
     "privacy": "Não coletamos dados pessoais: o progresso fica só no seu navegador.",
     "ai": "Desenvolvido com apoio de IA generativa."
@@ -345,6 +431,8 @@
       "SENNRICH, Rico; HADDOW, Barry; BIRCH, Alexandra. Neural machine translation of rare words with subword units. In: ACL, 2016.",
       "RADFORD, Alec et al. Language models are unsupervised multitask learners. OpenAI, 2019.",
       "PETROV, Aleksandar et al. Language model tokenizers introduce unfairness between languages. In: NeurIPS, 2023.",
+      "RUMBELOW, Jessica; WATKINS, Matthew. SolidGoldMagikarp (plus, prompt generation). LessWrong, fev. 2023.",
+      "TOUVRON, Hugo et al. LLaMA: open and efficient foundation language models. arXiv, 2023.",
       "UNESCO. AI competency framework for students. Paris: UNESCO, 2024.",
       "BELL, Tim; WITTEN, Ian H.; FELLOWS, Mike. Computer Science Unplugged. csunplugged.org."
     ],
@@ -352,7 +440,7 @@
     "fontsTitle": "Tipografia",
     "fonts": "JetBrains Mono e Exo 2, ambas sob a SIL Open Font License.",
     "privacyTitle": "Privacidade",
-    "privacy": "O jogo não pede cadastro, não usa cookies de rastreamento e não coleta dados pessoais. O progresso fica guardado só no seu navegador, e o servidor apenas confere as jogadas e devolve o progresso assinado.",
+    "privacy": "O jogo não pede cadastro, não usa cookies de rastreamento e não coleta dados pessoais. O progresso fica guardado só no seu navegador, e o servidor apenas confere as jogadas e devolve o progresso assinado. Para contar as visitas, o site usa o GoatCounter, que não usa cookies e não identifica quem visita.",
     "licenseTitle": "Licença",
     "license": "O TokenCrunch é distribuído sob a licença {license}: você pode copiar, adaptar e compartilhar para fins não comerciais, desde que dê crédito e use a mesma licença. Os textos em domínio público continuam em domínio público, e as bibliotecas e fontes usadas mantêm as próprias licenças.",
     "creditsTitle": "Créditos"
